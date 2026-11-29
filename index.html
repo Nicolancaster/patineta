@@ -199,7 +199,7 @@ button{touch-action:manipulation}.sheet{overscroll-behavior:contain}
 <header id="top"><div id="nav" hidden><svg id="navA" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 9h-4.5v9h-5v-9H5z" fill="currentColor"/></svg><div class="nt"><b id="navD" class="num">—</b><span id="navT"></span><small id="navS"></small></div><button id="navStop" type="button" aria-label="Cancelar navegación">✕</button></div></header>
 <main>
   <section class="page" data-p="trip">
-    <div class="brand"><b>RODAR</b><i></i><span class="ver">v23</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <div class="brand"><b>RODAR</b><i></i><span class="ver">v24</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
     <canvas id="road" aria-hidden="true"></canvas>
     <div class="gauge">
     <svg viewBox="0 0 300 300" aria-hidden="true">
@@ -284,7 +284,8 @@ button{touch-action:manipulation}.sheet{overscroll-behavior:contain}
     <p class="note">La autonomía y la potencia son estimaciones y no reemplazan el indicador de batería de la patineta.</p>
   
     <h3 class="gh">Ayuda</h3><label>Guía de inicio<button id="onbAgain" type="button">Ver</button></label>
-    <p id="dbg" class="cap">v23 · sin lecturas todavía</p>
+    <p id="dbg2" class="note"></p>
+    <p id="dbg" class="cap">v24 · sin lecturas todavía</p>
   </section>
 </main>
 <nav id="tabbar" aria-label="Secciones"><i id="lens"></i><button type="button" data-p="trip" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1"/></svg><span>Viaje</span></button><button type="button" data-p="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1112 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Mapa</span></button><button type="button" data-p="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>Historial</span></button><button type="button" data-p="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Ajustes</span></button></nav>
@@ -397,7 +398,7 @@ function setPct(v, auto){
 
 function onPos(p){
   const c = p.coords; LF = {lat:c.latitude, lon:c.longitude, t:Date.now()}; if (LOC !== 'ok') setLoc('ok');
-  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v23 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
+  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v24 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
   if (c.accuracy > 60) { $('gps').textContent = 'Señal GPS débil (±' + Math.round(c.accuracy) + ' m)'; return; }
   const prev = T.last, dt = prev ? (p.timestamp - prev.t) / 1000 : 0;
   if (prev && dt < 0.8 && c.speed == null) return;
@@ -726,7 +727,7 @@ function glInit(){
     locale:{'CooperativeGesturesHandler.MobileHelpText':'Usa dos dedos para mover el mapa', 'CooperativeGesturesHandler.WindowsHelpText':'Usa Ctrl + rueda para mover el mapa', 'CooperativeGesturesHandler.MacHelpText':'Usa ⌘ + rueda para mover el mapa'}});
   const el = document.createElement('div'); el.className = 'me'; el.innerHTML = '<b></b>';
   GM = new maplibregl.Marker({element:el, rotationAlignment:'map', pitchAlignment:'map'}).setLngLat([-75.5812, 6.2442]).addTo(m);
-  m.on('style.load', glLayers); m.on('dragstart', () => { G.free = Date.now() + 8000; });
+  m.on('style.load', () => { glLayers(); navDiag(); }); m.on('dragstart', () => { G.free = Date.now() + 8000; });
   if (T.last) mapPos(T.last.c.latitude, T.last.c.longitude);
   requestAnimationFrame(glLoop);
 }
@@ -734,13 +735,14 @@ function glLayers(){ try {
   const m = GLM, A = '#ff7a1a';
   m.addSource('ref', {type:'geojson', data:glLine(refCoords())}); m.addSource('trk', {type:'geojson', data:glLine(TC)});
   m.addLayer({id:'ref', type:'line', source:'ref', paint:{'line-color':'#8b95ab', 'line-width':3, 'line-dasharray':[2, 2]}});
+  const b = (m.getStyle().layers || []).find(l => l['source-layer'] === 'building' && l.type === 'fill');
+  if (b) m.addLayer({id:'b3d', type:'fill-extrusion', source:b.source, 'source-layer':'building', minzoom:14, paint:{'fill-extrusion-color':S.mapStyle === 'light' ? '#d5e1e8' : '#12364d', 'fill-extrusion-height':['coalesce', ['get', 'render_height'], ['get', 'height'], 8], 'fill-extrusion-base':['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity':.85}}, 'ref');
   m.addSource('nav', {type:'geojson', data:glLine(NAV.r ? NAV.r.pts : [])});
+  m.addLayer({id:'nav-c', type:'line', source:'nav', layout:{'line-cap':'round', 'line-join':'round'}, paint:{'line-color':'#07151c', 'line-width':11, 'line-opacity':.85}});
   m.addLayer({id:'nav-g', type:'line', source:'nav', layout:{'line-cap':'round', 'line-join':'round'}, paint:{'line-color':'#4cc9f0', 'line-width':12, 'line-blur':6, 'line-opacity':.5}});
-  m.addLayer({id:'nav', type:'line', source:'nav', layout:{'line-cap':'round', 'line-join':'round'}, paint:{'line-color':'#4cc9f0', 'line-width':5}});
+  m.addLayer({id:'nav', type:'line', source:'nav', layout:{'line-cap':'round', 'line-join':'round'}, paint:{'line-color':'#4cc9f0', 'line-width':6.5}});
   m.addLayer({id:'trk-g', type:'line', source:'trk', layout:{'line-cap':'round', 'line-join':'round'}, paint:{'line-color':A, 'line-width':11, 'line-blur':7, 'line-opacity':.45}});
   m.addLayer({id:'trk', type:'line', source:'trk', layout:{'line-cap':'round', 'line-join':'round'}, paint:{'line-color':A, 'line-width':4}});
-  const b = (m.getStyle().layers || []).find(l => l['source-layer'] === 'building' && l.type === 'fill');
-  if (b) m.addLayer({id:'b3d', type:'fill-extrusion', source:b.source, 'source-layer':'building', minzoom:14, paint:{'fill-extrusion-color':S.mapStyle === 'light' ? '#d5e1e8' : '#12364d', 'fill-extrusion-height':['coalesce', ['get', 'render_height'], ['get', 'height'], 8], 'fill-extrusion-base':['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity':.85}});
 } catch(e) {} }
 function glRef(){ try { const s = GLM.getSource('ref'); if (s) s.setData(glLine(refCoords())); } catch(e) {} }
 function glTrack(){ try { const s = GLM.getSource('trk'); if (s) s.setData(glLine(TC)); } catch(e) {} }
@@ -811,15 +813,21 @@ function getStart(){
   if (LF && Date.now() - LF.t < 20000) return Promise.resolve([LF.lon, LF.lat]);
   return new Promise((ok, no) => navigator.geolocation.getCurrentPosition(p => ok([p.coords.longitude, p.coords.latitude]), no, {enableHighAccuracy:true, timeout:10000, maximumAge:5000}));
 }
+function navDiag(){ try {
+  let t = 'ruta: ' + (NAV.r ? NAV.r.pts.length + ' puntos' : 'ninguna') + ' · mapa: ' + (GLM ? 'GL' : MAP ? 'Leaflet' : 'sin mapa');
+  if (GLM) t += ' · fuente ' + (GLM.getSource('nav') ? 'ok' : 'falta') + ' · capa ' + (GLM.getLayer('nav') ? 'ok' : 'falta');
+  $('dbg2').textContent = t;
+} catch(e) { $('dbg2').textContent = 'ruta: sin datos'; } }
 function navLine(pts){ try {
   if (GLM) { const s = GLM.getSource('nav'); if (s) s.setData(glLine(pts)); }
   else if (MAP) { if (!NVL) NVL = L.polyline([], {color:'#4cc9f0', weight:6}).addTo(MAP); NVL.setLatLngs(pts.map(p => [p[1], p[0]])); }
 } catch(e) {} }
 function navDraw(anim){
-  const pts = NAV.r ? NAV.r.pts : []; cancelAnimationFrame(NAV.af);
+  const pts = NAV.r ? NAV.r.pts : []; cancelAnimationFrame(NAV.af); clearTimeout(NAV.tf);
   const rm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (anim && pts.length > 2 && !rm) { const t0 = performance.now(); const step = now => { const u = Math.min(1, (now - t0) / 1100), e = 1 - Math.pow(1 - u, 3); navLine(pts.slice(0, Math.max(2, Math.round(pts.length * e)))); if (u < 1) NAV.af = requestAnimationFrame(step); }; NAV.af = requestAnimationFrame(step); }
+  if (anim && pts.length > 2 && !rm) { const t0 = performance.now(); const step = now => { const u = Math.min(1, (now - t0) / 1100), e = 1 - Math.pow(1 - u, 3); navLine(pts.slice(0, Math.max(2, Math.round(pts.length * e)))); if (u < 1) NAV.af = requestAnimationFrame(step); }; NAV.af = requestAnimationFrame(step); NAV.tf = setTimeout(() => navLine(pts), 1600); }
   else navLine(pts);
+  navDiag();
   try {
     if (NAV.mk) { NAV.mk.remove(); NAV.mk = null; }
     if (NAV.on && NAV.dest) {
@@ -829,6 +837,7 @@ function navDraw(anim){
   } catch(e) {}
 }
 function navFit(pts){ try {
+  if (!GLM && MAP && pts.length > 1) { MAP.fitBounds(pts.map(p => [p[1], p[0]]), {padding:[40, 40]}); return; }
   if (!GLM || pts.length < 2) return; let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
   pts.forEach(p => { a = Math.min(a, p[0]); b = Math.min(b, p[1]); c = Math.max(c, p[0]); d = Math.max(d, p[1]); });
   G.free = Date.now() + 2800; setTimeout(() => { try { GLM.fitBounds([[a, b], [c, d]], {padding:50, duration:900, pitch:0, bearing:0}); } catch(e) {} }, 120);
@@ -862,7 +871,7 @@ function navUpdate(lat, lon, acc){ try {
   }
   if (rem < 25) { say('Has llegado a tu destino.'); navEnd(); return; }
   const mins = Math.max(1, Math.round(NAV.r.dur * rem / NAV.r.dist / 60)), arr = Math.max(0, Math.round(T.pct - rem / 1000 * whPerKm() / S.cap * 100));
-  $('navA').style.transform = 'rotate(' + st.ang + 'deg)'; $('nav').classList.toggle('near', dn < 60 && !st.goal);
+  navDiag(); $('navA').style.transform = 'rotate(' + st.ang + 'deg)'; $('nav').classList.toggle('near', dn < 60 && !st.goal);
   $('navD').textContent = dn < 1000 ? Math.round(dn / 10) * 10 + ' m' : nf(dn / 1000, 1) + ' km';
   $('navT').textContent = st.text;
   $('navS').textContent = nf(rem / 1000, 1) + ' km · ' + mins + ' min · llegas con ' + arr + ' %';
@@ -1147,7 +1156,7 @@ function warmOn(){
     if (T.on) return;
     const a = Math.round(p.coords.accuracy); LF = {lat:p.coords.latitude, lon:p.coords.longitude, t:Date.now()}; if (LOC !== 'ok') setLoc('ok');
     $('gps').textContent = a <= 20 ? 'Señal GPS buena (±' + a + ' m). Listo para iniciar.' : 'Señal GPS ' + (a <= 60 ? 'regular' : 'débil') + ' (±' + a + ' m). Espera al aire libre.';
-    $('dbg').textContent = 'v23 · en espera · ±' + a + ' m';
+    $('dbg').textContent = 'v24 · en espera · ±' + a + ' m';
     mapPos(p.coords.latitude, p.coords.longitude);
   }, e => { if (e.code === 1) setLoc('denied'); $('gps').textContent = e.code === 1 ? 'Ubicación desactivada.' : 'Buscando señal GPS…'; },
   {enableHighAccuracy:true, maximumAge:0, timeout:60000});
