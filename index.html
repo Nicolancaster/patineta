@@ -193,6 +193,12 @@ button{touch-action:manipulation}.sheet{overscroll-behavior:contain}
 #actions[hidden]{display:none}
 .acts{width:100%;max-width:560px;padding:12px 12px calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;animation:sheetUp .32s cubic-bezier(.2,.8,.2,1) both}
 .acts button{padding:16px;border-radius:14px;background:var(--card);font-size:1.02rem}#actX{background:var(--card2);font-weight:600}
+
+:root[data-theme="light"]{--accent:#b94a05;--mut:#575d67;--warn:#7d5800;--bad:#c0281f}
+:root[data-theme="light"] .onb-ok{color:#1c7a45!important}
+:root[data-theme="light"] .low{color:#7d5800}
+.ibtn{width:44px;height:44px}.seg button{min-height:44px}#nav button{min-width:44px;min-height:44px}.sheet-h button{min-height:44px}
+#tabbar button{font-size:.72rem}.cl{font-size:.75rem}
 </style>
 </head>
 <body data-page="trip">
@@ -200,8 +206,8 @@ button{touch-action:manipulation}.sheet{overscroll-behavior:contain}
 <header id="top"><div id="nav" hidden><svg id="navA" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 9h-4.5v9h-5v-9H5z" fill="currentColor"/></svg><div class="nt"><b id="navD" class="num">—</b><span id="navT"></span><small id="navS"></small></div><button id="navStop" type="button" aria-label="Cancelar navegación">✕</button></div></header>
 <main>
   <section class="page" data-p="trip">
-    <div class="brand"><b>RODAR</b><i></i><span class="ver">v25</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
-    <canvas id="road" aria-hidden="true"></canvas>
+    <div class="brand"><b>RODAR</b><i></i><span class="ver">v26</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <canvas id="road" role="img" aria-label="Escena de la carretera"></canvas>
     <div class="gauge">
     <svg viewBox="0 0 300 300" aria-hidden="true">
       <defs><radialGradient id="ball" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#f2faff"/><stop offset=".6" stop-color="#c3e4fb"/><stop offset="1" stop-color="#9fcdf5"/></radialGradient></defs>
@@ -213,7 +219,7 @@ button{touch-action:manipulation}.sheet{overscroll-behavior:contain}
     <div class="gv"><div class="gl">km / h</div><div id="spd" class="num">0.0</div></div>
     <div class="wb"><b id="w" class="num">0</b><span>W</span></div>
   </div>
-    <div id="range" class="range"><div id="fill" class="fill"></div><div class="rin"><span>Autonomía restante</span><b class="num"><span id="rk">—</span> km</b><b class="num"><span id="pctv">100</span>%</b></div></div>
+    <div id="range" class="range"><div id="fill" class="fill"></div><div class="rin"><span id="rlab">Autonomía restante</span><b class="num"><span id="rk">—</span> km</b><b class="num"><span id="pctv">100</span>%</b></div></div>
   
   <div class="bat">
     <button id="dn" aria-label="Bajar 1 por ciento">−</button>
@@ -286,10 +292,10 @@ button{touch-action:manipulation}.sheet{overscroll-behavior:contain}
   
     <h3 class="gh">Ayuda</h3><label>Guía de inicio<button id="onbAgain" type="button">Ver</button></label>
     <p id="dbg2" class="note"></p>
-    <p id="dbg" class="cap">v25 · sin lecturas todavía</p>
+    <p id="dbg" class="cap">v26 · sin lecturas todavía</p>
   </section>
 </main>
-<nav id="tabbar" aria-label="Secciones"><i id="lens"></i><button type="button" data-p="trip" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1"/></svg><span>Viaje</span></button><button type="button" data-p="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1112 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Mapa</span></button><button type="button" data-p="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>Historial</span></button><button type="button" data-p="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Ajustes</span></button></nav>
+<nav id="tabbar" aria-label="Secciones"><i id="lens"></i><button type="button" data-p="trip" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1"/></svg><span>Viaje</span></button><button type="button" data-p="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1112 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Mapa</span></button><button type="button" data-p="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>Historial</span></button><button type="button" data-p="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Ajustes</span></button></nav>
 <div id="navsheet" class="sheet" hidden><div class="sheet-in"><div class="sheet-top"><div class="sheet-h"><h2>¿A dónde vamos?</h2><button id="navX" type="button">Cerrar</button></div><input id="q" type="search" placeholder="Busca un lugar o una dirección" autocomplete="off"></div>
   <div id="nres" class="rl"></div><div id="rprev" class="card" hidden></div><p id="navmsg" class="note"></p></div></div>
 
@@ -336,7 +342,7 @@ function render(){
   const energy = Math.max(0, S.cap * (T.pct - S.res) / 100);
   const rangeKm = energy / e;
   const avg = T.mov > 60 && T.dist > 300 ? T.dist / T.mov * 3.6 : 0;
-  spdTo(kmh); $('arc').style.strokeDasharray = (556 * Math.min(1, kmh / 35)) + ' 741'; $('vmax').textContent = T.max.toFixed(0);
+  spdTo(kmh); $('road').setAttribute('aria-label', 'Velocidad ' + Math.round(kmh) + ' kilómetros por hora. Batería ' + T.pct + ' por ciento.'); $('arc').style.strokeDasharray = (556 * Math.min(1, kmh / 35)) + ' 741'; $('vmax').textContent = T.max.toFixed(0);
   $('w').textContent = kmh > 1 ? Math.round(e * kmh) : 0;
   $('rk').textContent = nf(rangeKm, 1);
   $('rt').textContent = avg > 3 ? fmtH(rangeKm / avg * 3600) : '—';
@@ -349,7 +355,7 @@ function render(){
   $('asc').textContent = Math.round(T.asc); $('desc').textContent = Math.round(T.desc);
   document.querySelectorAll('#dir button').forEach(b => b.classList.toggle('on', b.dataset.d === T.dir));
   const p = $('pct'); p.className = 'num' + (T.pct <= 10 ? ' crit' : T.pct <= 20 ? ' low' : '');
-  $('range').dataset.lvl = T.pct <= 10 ? 'crit' : T.pct <= 20 ? 'low' : ''; $('pctv').textContent = T.pct; $('fill').style.width = T.pct + '%';
+  $('range').dataset.lvl = T.pct <= 10 ? 'crit' : T.pct <= 20 ? 'low' : ''; $('rlab').textContent = T.pct <= 10 ? 'Batería muy baja · autonomía' : T.pct <= 20 ? 'Batería baja · autonomía' : 'Autonomía restante'; $('pctv').textContent = T.pct; $('fill').style.width = T.pct + '%';
   nowPlaying(rangeKm, avg, kmh);
   const ar = arrival(); $('rem').textContent = ar ? nf(ar.km, 1) : '—'; $('arr').textContent = ar ? Math.max(0, Math.round(ar.pct)) : '—';
   moveProfile(ar);
@@ -399,7 +405,7 @@ function setPct(v, auto){
 
 function onPos(p){
   const c = p.coords; LF = {lat:c.latitude, lon:c.longitude, t:Date.now()}; if (LOC !== 'ok') setLoc('ok');
-  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v25 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
+  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v26 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
   if (c.accuracy > 60) { $('gps').textContent = 'Señal débil (±' + Math.round(c.accuracy) + ' m). Sal a un lugar abierto.'; return; }
   const prev = T.last, dt = prev ? (p.timestamp - prev.t) / 1000 : 0;
   if (prev && dt < 0.8 && c.speed == null) return;
@@ -955,6 +961,7 @@ $('onbLoc').onclick = () => {
 function guard(btn){ const fn = btn.onclick, orig = btn.textContent; let t = 0;
   btn.onclick = e => { if (!t) { btn.textContent = 'Toca otra vez para confirmar'; t = setTimeout(() => { t = 0; btn.textContent = orig; }, 4000); return; } clearTimeout(t); t = 0; btn.textContent = orig; fn && fn(e); }; }
 guard($('clr')); guard($('clrAll'));
+document.querySelectorAll('label input[type=checkbox]').forEach(i => i.setAttribute('role', 'switch'));
 if (!S.onb) onbOpen(0);
 initMap();
 addEventListener('pagehide', saveTrip);
@@ -1162,7 +1169,7 @@ function roadFrame(ts){
 $('roadOn').checked = S.road !== false;
 $('roadOn').onchange = e => { S.road = e.target.checked; save(); if (T.id) { document.body.classList.toggle('road-on', S.road); RD.mode = T.on ? 'ride' : 'rest'; if (S.road) roadStart(); } };
 function go(pg){
-  document.body.dataset.page = pg; $('tabbar').style.setProperty('--i', ['trip', 'map', 'hist', 'set'].indexOf(pg)); document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('on', b.dataset.p === pg)); window.scrollTo(0, 0);
+  document.body.dataset.page = pg; $('tabbar').style.setProperty('--i', ['trip', 'map', 'hist', 'set'].indexOf(pg)); document.querySelectorAll('#tabbar button').forEach(b => { b.classList.toggle('on', b.dataset.p === pg); b.setAttribute('aria-current', b.dataset.p === pg ? 'page' : 'false'); }); window.scrollTo(0, 0);
   if (pg === 'map') { if (G.tgt) G.pos = G.tgt.slice(); setTimeout(() => { try { if (GLM) GLM.resize(); if (MAP) MAP.invalidateSize(); } catch(e) {} }, 60); }
 }
 document.querySelectorAll('#tabbar button').forEach(b => b.onclick = () => { if (document.body.dataset.page === b.dataset.p) window.scrollTo({top:0, behavior:'smooth'}); else go(b.dataset.p); });
@@ -1179,7 +1186,7 @@ function warmOn(){
     if (T.on) return;
     const a = Math.round(p.coords.accuracy); LF = {lat:p.coords.latitude, lon:p.coords.longitude, t:Date.now()}; if (LOC !== 'ok') setLoc('ok');
     $('gps').textContent = a <= 20 ? 'Señal GPS buena (±' + a + ' m). Listo para iniciar.' : (a <= 60 ? 'Señal regular' : 'Señal débil') + ' (±' + a + ' m). ' + (a <= 60 ? 'Espera un momento.' : 'Sal a un lugar abierto.');
-    $('dbg').textContent = 'v25 · en espera · ±' + a + ' m';
+    $('dbg').textContent = 'v26 · en espera · ±' + a + ' m';
     mapPos(p.coords.latitude, p.coords.longitude);
   }, e => { if (e.code === 1) setLoc('denied'); $('gps').textContent = e.code === 1 ? 'Ubicación desactivada.' : 'Buscando señal GPS…'; },
   {enableHighAccuracy:true, maximumAge:0, timeout:60000});
