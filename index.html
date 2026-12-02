@@ -199,14 +199,41 @@ button{touch-action:manipulation}.sheet{overscroll-behavior:contain}
 :root[data-theme="light"] .low{color:#7d5800}
 .ibtn{width:44px;height:44px}.seg button{min-height:44px}#nav button{min-width:44px;min-height:44px}.sheet-h button{min-height:44px}
 #tabbar button{font-size:.72rem}.cl{font-size:.75rem}
+
+:root{--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text",ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif}
+h2.ph{font:700 2.05rem/1.1 var(--sans);letter-spacing:-.02em;text-transform:none;margin:14px 0 12px}
+.sheet-h h2{font:700 1.3rem var(--sans);text-transform:none;letter-spacing:-.01em}
+.sheet-h button{background:none;border:0;color:var(--accent);font-weight:600;padding:8px 6px}
+.sheet-top::before{content:"";display:block;width:36px;height:5px;border-radius:3px;background:var(--track);margin:0 auto 8px}
+.sheet{border-radius:16px 16px 0 0}
+.sheet:not([hidden]){animation:sheetUp .34s cubic-bezier(.2,.8,.2,1) backwards}
+#topbar{position:fixed;left:0;right:0;top:0;z-index:28;height:calc(44px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);display:flex;align-items:center;justify-content:center;background:rgba(14,16,19,.74);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);border-bottom:1px solid var(--line);opacity:0;pointer-events:none;transition:opacity .2s}
+#topbar.show{opacity:1}#topT{font:600 1rem var(--sans)}
+:root[data-theme="light"] #topbar{background:rgba(243,240,234,.78)}
+.gh{margin:22px 16px 6px;font:400 .8rem var(--sans);letter-spacing:.03em;text-transform:uppercase;color:var(--mut)}
+.grp{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:6px 0 4px}
+.grp label{padding:0 14px;border-top:1px solid var(--line)}.grp label:first-child{border-top:0}
+.grp>button{display:block;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px;color:var(--accent)}
+.grp>button:first-child{border-top:0}.grp>button.red{color:var(--bad)}
+.grp + .note,.grp + p.note{margin:8px 16px 0}
+
+.push:not([hidden]){animation:pushIn .34s cubic-bezier(.2,.8,.2,1) backwards}.push.out{animation:pushOut .23s ease-in forwards}
+@keyframes pushIn{from{transform:translateX(100%)}to{transform:none}}@keyframes pushOut{to{transform:translateX(100%)}}
+#trip{z-index:70}#trip .sheet-h{justify-content:flex-start}
+.tmap{padding:8px;margin:10px 0}.tmap svg{width:100%;height:auto;color:var(--mut);font-size:13px;display:block}
+.rp{display:grid;grid-template-columns:48px 1fr 56px;gap:10px;align-items:center;margin:6px 0}.rp button{padding:0;height:44px}.rp input[type=range]{width:100%;accent-color:var(--accent)}
+#tripChart{width:100%;height:auto;display:block}
+.h{background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;width:100%;text-align:left;color:var(--fg);padding:12px 0;grid-template-columns:1.3fr .8fr 1fr 1fr 14px;align-items:center}
+.chev{color:var(--mut);font-size:1.3rem;text-align:right}
 </style>
 </head>
 <body data-page="trip">
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="sp-track" cx="60" cy="64" r="38"/><circle class="sp-arc" cx="60" cy="64" r="38"/><line class="sp-needle" x1="60" y1="64" x2="90" y2="64"/><circle cx="60" cy="64" r="5.5" fill="var(--fg)"/><circle cx="60" cy="64" r="2.2" fill="var(--accent)"/></svg><b>RODAR</b></div>
 <header id="top"><div id="nav" hidden><svg id="navA" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 9h-4.5v9h-5v-9H5z" fill="currentColor"/></svg><div class="nt"><b id="navD" class="num">—</b><span id="navT"></span><small id="navS"></small></div><button id="navStop" type="button" aria-label="Cancelar navegación">✕</button></div></header>
+<div id="topbar" aria-hidden="true"><span id="topT"></span></div>
 <main>
   <section class="page" data-p="trip">
-    <div class="brand"><b>RODAR</b><i></i><span class="ver">v26</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <div class="brand"><b>RODAR</b><i></i><span class="ver">v27</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
     <canvas id="road" role="img" aria-label="Escena de la carretera"></canvas>
     <div class="gauge">
     <svg viewBox="0 0 300 300" aria-hidden="true">
@@ -253,7 +280,7 @@ button{touch-action:manipulation}.sheet{overscroll-behavior:contain}
     <button id="clr" type="button">Borrar historial</button>
     <button id="clrAll" type="button">Borrar todos mis datos</button>
   
-    <h2 class="ph">Carga</h2>
+    <h3 class="gh">Planificador de carga</h3>
     <label>Cargador (W)<input id="chW" type="number" inputmode="decimal"></label>
     <label>Recorrido de mañana (km, ida y vuelta)<input id="chKm" type="number" inputmode="decimal" step="0.5"></label>
     <label>Batería ahora (%)<input id="chNow" type="number" inputmode="numeric"></label>
@@ -285,14 +312,14 @@ button{touch-action:manipulation}.sheet{overscroll-behavior:contain}
     <h3 class="gh">Navegación</h3><label>Clave de OpenRouteService<input id="orsKey" type="password" autocomplete="off" style="width:150px"></label>
     <p class="note">Sirve para buscar destinos y calcular rutas más rápido. Se guarda solo en este celular. Sin clave, la app usa servidores de respaldo, más lentos. Se obtiene gratis en openrouteservice.org.</p>
     <h3 class="gh">Mapa</h3><label>Estilo del mapa<select id="mapStyle" style="width:150px"><option value="rodar">Rodar (grafito y naranja)</option><option value="dark">CARTO oscuro 3D</option><option value="sat">Satélite</option><option value="light">Claro 3D</option></select></label><label>Vista inclinada al rodar<input id="map3d" type="checkbox" checked style="width:auto"></label>
-    <h3 class="gh">Pantalla</h3><label>Vista de carretera al iniciar<input id="roadOn" type="checkbox" checked style="width:auto"></label><label>Mostrar mapa<input id="mapOn" type="checkbox" checked style="width:auto"></label><label>Tema<button id="theme" type="button">Cambiar</button></label>
+    <h3 class="gh">Pantalla</h3><label>Vista de carretera al iniciar<input id="roadOn" type="checkbox" checked style="width:auto"></label><label>Mostrar mapa<input id="mapOn" type="checkbox" checked style="width:auto"></label><label>Vibración háptica<input id="hapOn" type="checkbox" checked style="width:auto"></label><label>Tema<button id="theme" type="button">Cambiar</button></label>
     <p class="note">El consumo inicial es solo un punto de partida: a medida que ruedas, Rodar lo cambia por tu consumo real de los últimos 3 km. Ajusta el % en las paradas, no en marcha.</p>
     <p class="note">Privacidad: tu ubicación se procesa solo en este celular. La app no tiene cuentas ni cookies y no envía tu ubicación ni tus viajes a ningún servidor propio. Si usas la navegación, tu punto de partida, el destino y lo que escribas en el buscador se envían a OpenRouteService para calcular la ruta (y, si falla, a servidores de respaldo como FOSSGIS o Photon). Si el mapa está activado, tu celular descarga la librería del mapa (jsDelivr o cdnjs) y los mosaicos del mapa (CARTO y OpenStreetMap, o Esri si eliges satélite), y esos servicios pueden ver tu dirección IP y la zona que consultas; desactiva el mapa en Ajustes para evitarlo. Solo guarda tus ajustes y viajes en este navegador, y puedes borrarlos en Historial.</p>
     <p class="note">La autonomía y la potencia son estimaciones y no reemplazan el indicador de batería de la patineta.</p>
   
     <h3 class="gh">Ayuda</h3><label>Guía de inicio<button id="onbAgain" type="button">Ver</button></label>
     <p id="dbg2" class="note"></p>
-    <p id="dbg" class="cap">v26 · sin lecturas todavía</p>
+    <p id="dbg" class="cap">v27 · sin lecturas todavía</p>
   </section>
 </main>
 <nav id="tabbar" aria-label="Secciones"><i id="lens"></i><button type="button" data-p="trip" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1"/></svg><span>Viaje</span></button><button type="button" data-p="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1112 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Mapa</span></button><button type="button" data-p="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>Historial</span></button><button type="button" data-p="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Ajustes</span></button></nav>
@@ -300,6 +327,16 @@ button{touch-action:manipulation}.sheet{overscroll-behavior:contain}
   <div id="nres" class="rl"></div><div id="rprev" class="card" hidden></div><p id="navmsg" class="note"></p></div></div>
 
 <div id="actions" hidden><div class="acts"><button id="reset" type="button" class="danger">Reiniciar viaje</button><button id="shareLoc" type="button">Compartir mi ubicación</button><button id="actX" type="button">Cancelar</button></div></div>
+<div id="trip" class="sheet push" hidden><div class="sheet-in">
+  <div class="sheet-top"><div class="sheet-h"><button id="tripBack" type="button">‹ Historial</button><span></span></div></div>
+  <h2 class="ph" id="tripH"></h2><div class="sub" id="tripSub"></div>
+  <div class="card tmap"><svg id="tripSvg" viewBox="0 0 340 230" role="img" aria-label="Recorrido del viaje"></svg></div>
+  <div class="rp"><button id="tripPlay" class="primary" type="button" aria-label="Reproducir">▶</button><input id="tripSlider" type="range" min="0" max="1000" value="0" aria-label="Posición del recorrido"><button id="tripSpd" type="button" aria-label="Velocidad de reproducción">1×</button></div>
+  <div class="sub" id="tripLive" aria-live="off"></div>
+  <div class="cards" id="tripStats"></div>
+  <div class="card"><div class="cl">Velocidad (naranja) y altura (celeste)</div><svg id="tripChart" viewBox="0 0 340 110" aria-hidden="true"></svg></div>
+  <div class="grp"><button id="tripGpx" type="button">Exportar GPX</button><button id="tripShare" type="button">Compartir imagen</button><button id="tripDel" type="button" class="red">Eliminar viaje</button></div>
+</div></div>
 <div id="onb" class="sheet" hidden><div class="sheet-in onb-in">
   <div class="onb-view"><div class="onb-track" id="onbTrack">
     <section class="onb-step"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M30 94A42 42 0 1 1 90 94"/><path d="M60 64L82 40"/><circle cx="60" cy="64" r="4" fill="var(--accent)" stroke="none"/></svg><h2>Bienvenido a Rodar</h2><p>Mide tu velocidad, calcula cuánta batería te queda y te guía hasta tu destino en la patineta. Todo se guarda solo en tu celular.</p></section>
@@ -405,7 +442,7 @@ function setPct(v, auto){
 
 function onPos(p){
   const c = p.coords; LF = {lat:c.latitude, lon:c.longitude, t:Date.now()}; if (LOC !== 'ok') setLoc('ok');
-  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v26 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
+  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v27 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
   if (c.accuracy > 60) { $('gps').textContent = 'Señal débil (±' + Math.round(c.accuracy) + ' m). Sal a un lugar abierto.'; return; }
   const prev = T.last, dt = prev ? (p.timestamp - prev.t) / 1000 : 0;
   if (prev && dt < 0.8 && c.speed == null) return;
@@ -428,7 +465,7 @@ function onPos(p){
   T.last = {c: {latitude:c.latitude, longitude:c.longitude}, t: p.timestamp};
   navUpdate(c.latitude, c.longitude, c.accuracy);
   mapPos(c.latitude, c.longitude, c.heading);
-  if (T.on && T.id && T.dist - T.lastPt >= 25) { T.pts.push([+c.latitude.toFixed(5), +c.longitude.toFixed(5), Math.round(T.dist), Math.round(T.asc), Math.round(T.desc)]); T.lastPt = T.dist; }
+  if (T.on && T.id && T.dist - T.lastPt >= 25) { T.pts.push([+c.latitude.toFixed(5), +c.longitude.toFixed(5), Math.round(T.dist), Math.round(T.asc), Math.round(T.desc), Math.round((p.timestamp - T.id) / 1000), Math.round(T.spd)]); T.lastPt = T.dist; }
   kmAlert();
   speedAlert();
   render();
@@ -487,6 +524,7 @@ function finish(){
   rows.push(['Sube / Baja', Math.round(T.asc) + ' m / ' + Math.round(T.desc) + ' m']);
   const rt = T.pts.length > 10 ? {pts:T.pts.slice()} : null;
   showSummary(rows, T.dist >= 200 ? 'Guardado en el historial (' + DL[T.dir] + ').' : 'Viaje muy corto: no se guardó en el historial.', rt, T.dir);
+  if (T.dist >= 200) addShareBtn(T.id);
   Object.assign(T, {dist:0, mov:0, log:[], said:{}, startPct:T.pct, spd:0, id:null, asc:0, desc:0, alt:null, altRef:null, max:0, pts:[], lastPt:0, ri:0});
   trackClear();
   $('go').textContent = 'Iniciar viaje'; $('gps').textContent = 'Viaje finalizado. GPS apagado.'; document.body.classList.remove('has-trip'); render();
@@ -545,11 +583,11 @@ function baseFor(d){
 function saveTrip(){
   if (T.dist < 200 || !T.id) return;
   const km = T.dist / 1000, drop = T.startPct - T.pct, wh = drop * S.cap / 100;
-  const t = {id:T.id, dir:T.dir, km:+km.toFixed(2), mov:Math.round(T.mov), wh:+wh.toFixed(1), whkm: drop > 0 ? +(wh / km).toFixed(2) : null, asc:Math.round(T.asc), desc:Math.round(T.desc)};
+  const t = {id:T.id, dir:T.dir, km:+km.toFixed(2), mov:Math.round(T.mov), wh:+wh.toFixed(1), whkm: drop > 0 ? +(wh / km).toFixed(2) : null, asc:Math.round(T.asc), desc:Math.round(T.desc), vmax:Math.round(T.max), pts:T.pts.length <= 500 ? T.pts.slice() : T.pts.filter((_, k) => k % Math.ceil(T.pts.length / 500) === 0)};
   const i = H.findIndex(x => x.id === t.id);
   if (i >= 0) H[i] = t; else H.unshift(t);
   H = H.slice(0, 50);
-  try { localStorage.setItem('mp-trips', JSON.stringify(H)); } catch(e) {}
+  try { localStorage.setItem('mp-trips', JSON.stringify(H)); } catch(e) { H.forEach((x, k) => { if (k > 3) delete x.pts; }); try { localStorage.setItem('mp-trips', JSON.stringify(H)); } catch(e2) {} }
   renderHist();
 }
 function renderHist(){
@@ -557,9 +595,10 @@ function renderHist(){
   const el = $('hist'); el.textContent = '';
   if (!H.length) { el.innerHTML = EMPTY_HIST; const b = el.querySelector('button'); if (b) b.onclick = () => go('trip'); return; }
   H.slice(0, 10).forEach((t, i) => {
-    const r = document.createElement('div'); r.className = 'h'; r.style.setProperty('--k', i);
+    const r = document.createElement('button'); r.type = 'button'; r.className = 'h'; r.style.setProperty('--k', i); r.onclick = () => tripOpen(t.id);
     [new Date(t.id).toLocaleDateString('es-CO', {day:'numeric', month:'short'}) + ' ' + DL[t.dir], nf(t.km, 1) + ' km', t.whkm ? nf(t.whkm, 1) + ' Wh/km' : 'sin dato', '↑' + t.asc + ' ↓' + t.desc + ' m']
       .forEach(x => { const s = document.createElement('span'); s.textContent = x; r.appendChild(s); });
+    const ch = document.createElement('span'); ch.className = 'chev'; ch.textContent = '›'; r.appendChild(ch);
     el.appendChild(r);
   });
 }
@@ -962,6 +1001,127 @@ function guard(btn){ const fn = btn.onclick, orig = btn.textContent; let t = 0;
   btn.onclick = e => { if (!t) { btn.textContent = 'Toca otra vez para confirmar'; t = setTimeout(() => { t = 0; btn.textContent = orig; }, 4000); return; } clearTimeout(t); t = 0; btn.textContent = orig; fn && fn(e); }; }
 guard($('clr')); guard($('clrAll'));
 document.querySelectorAll('label input[type=checkbox]').forEach(i => i.setAttribute('role', 'switch'));
+
+function scrollTick(){ const pg = document.body.dataset.page; $('topbar').classList.toggle('show', (pg === 'hist' || pg === 'set') && window.scrollY > 44); }
+addEventListener('scroll', scrollTick, {passive:true});
+function groupLists(sec){
+  if (!sec) return; const kids = [...sec.children]; let g = null, notes = [];
+  const flush = () => { let a = g; notes.forEach(n => { a.after(n); a = n; }); notes = []; g = null; };
+  kids.forEach(k => {
+    if (k.classList.contains('gh')) { if (g) flush(); g = document.createElement('div'); g.className = 'grp'; k.after(g); }
+    else if (g && (k.tagName === 'LABEL' || k.tagName === 'BUTTON')) g.appendChild(k);
+    else if (g && k.tagName === 'P' && k.classList.contains('note')) notes.push(k);
+    else if (g && k.tagName !== 'DIV') { }
+  });
+  if (g) flush();
+}
+(function(){ const hs = document.querySelector('[data-p="hist"]'); const b = ['exp', 'clr', 'clrAll'].map(id => $(id)); const g = document.createElement('div'); g.className = 'grp'; b[0].before(g); b.forEach(x => g.appendChild(x)); $('clr').classList.add('red'); $('clrAll').classList.add('red');
+  groupLists(document.querySelector('[data-p="set"]')); groupLists(hs); })();
+function dragDismiss(sheet, handle, close){
+  let y0 = 0, dy = 0, t0 = 0, on = false;
+  handle.addEventListener('touchstart', e => { if (sheet.scrollTop > 0) return; y0 = e.touches[0].clientY; t0 = Date.now(); on = true; dy = 0; sheet.style.transition = 'none'; }, {passive:true});
+  handle.addEventListener('touchmove', e => { if (!on) return; dy = Math.max(0, e.touches[0].clientY - y0); sheet.style.transform = 'translateY(' + dy + 'px)'; }, {passive:true});
+  handle.addEventListener('touchend', () => { if (!on) return; on = false; sheet.style.transition = 'transform .28s cubic-bezier(.2,.8,.2,1)';
+    if (dy > 120 || dy / Math.max(1, Date.now() - t0) > .6) { sheet.style.transform = 'translateY(100%)'; setTimeout(() => { close(); sheet.style.transform = ''; sheet.style.transition = ''; }, 260); }
+    else { sheet.style.transform = ''; setTimeout(() => { sheet.style.transition = ''; }, 300); } });
+}
+dragDismiss($('navsheet'), $('navsheet').querySelector('.sheet-top'), () => navSheet(false));
+let HP = null;
+function haptic(){ if (S.haptics === false) return; try { if (!HP) { HP = document.createElement('input'); HP.type = 'checkbox'; HP.setAttribute('switch', ''); HP.setAttribute('aria-hidden', 'true'); HP.tabIndex = -1; HP.style.cssText = 'position:fixed;left:-100px;top:-100px;opacity:0;pointer-events:none'; document.body.appendChild(HP); } HP.click(); } catch(e) {} }
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('button')) haptic(); }, true);
+const TRIP = {t:null, p:0, on:false, rate:1, af:0, last:0, geo:null};
+const spColor = (v, vm) => { const u = Math.max(0, Math.min(1, v / Math.max(8, vm))), a = [76, 201, 240], b = [255, 122, 26]; return 'rgb(' + a.map((x, i) => Math.round(x + (b[i] - x) * u)).join(',') + ')'; };
+function tripGeo(t, W, Hh, pad){
+  const P = t.pts || []; if (P.length < 2) return null;
+  const lat0 = P.reduce((s, q) => s + q[0], 0) / P.length, k = Math.cos(lat0 * Math.PI / 180), X = P.map(q => q[1] * k), Y = P.map(q => -q[0]);
+  const x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y), sc = Math.min((W - 2 * pad) / ((x1 - x0) || 1e-6), (Hh - 2 * pad) / ((y1 - y0) || 1e-6));
+  const ox = (W - (x1 - x0) * sc) / 2, oy = (Hh - (y1 - y0) * sc) / 2;
+  return P.map((q, i) => [ox + (X[i] - x0) * sc, oy + (Y[i] - y0) * sc]);
+}
+const SVGNS = 'http://www.w3.org/2000/svg';
+function se(tag, at){ const e = document.createElementNS(SVGNS, tag); Object.keys(at).forEach(k => e.setAttribute(k, at[k])); return e; }
+function tripDraw(){
+  const t = TRIP.t, P = t.pts || [], svg = $('tripSvg'), ch = $('tripChart'); svg.textContent = ''; ch.textContent = ''; TRIP.geo = tripGeo(t, 340, 230, 22); const geo = TRIP.geo;
+  if (!geo) { const x = se('text', {x:170, y:118, 'text-anchor':'middle', fill:'currentColor'}); x.textContent = 'Este viaje se guardó sin recorrido'; svg.appendChild(x); $('tripSlider').disabled = $('tripPlay').disabled = true; return; }
+  $('tripSlider').disabled = $('tripPlay').disabled = false; const vm = t.vmax || Math.max(8, ...P.map(q => q[6] || 0));
+  for (let i = 1; i < geo.length; i++) svg.appendChild(se('line', {x1:geo[i - 1][0], y1:geo[i - 1][1], x2:geo[i][0], y2:geo[i][1], stroke:spColor(P[i][6] || 0, vm), 'stroke-width':4, 'stroke-linecap':'round'}));
+  svg.appendChild(se('circle', {cx:geo[0][0], cy:geo[0][1], r:5, fill:'#59d38c'})); svg.appendChild(se('circle', {cx:geo[geo.length - 1][0], cy:geo[geo.length - 1][1], r:5, fill:'#fff'}));
+  svg.appendChild(se('circle', {id:'tripDot', r:7, fill:'#fff', stroke:'var(--accent)', 'stroke-width':3}));
+  const n = P.length, ev = P.map(q => (q[3] || 0) - (q[4] || 0)), e0 = Math.min(...ev), e1 = Math.max(...ev);
+  ch.appendChild(se('polyline', {points:P.map((q, i) => (10 + i / (n - 1) * 320).toFixed(1) + ',' + (100 - (q[6] || 0) / vm * 80).toFixed(1)).join(' '), fill:'none', stroke:'var(--accent)', 'stroke-width':2.2, 'stroke-linejoin':'round'}));
+  ch.appendChild(se('polyline', {points:ev.map((v, i) => (10 + i / (n - 1) * 320).toFixed(1) + ',' + (100 - (v - e0) / ((e1 - e0) || 1) * 80).toFixed(1)).join(' '), fill:'none', stroke:'#4cc9f0', 'stroke-width':2, 'stroke-linejoin':'round', opacity:.85}));
+  ch.appendChild(se('line', {id:'tripPH', x1:10, x2:10, y1:6, y2:104, stroke:'var(--fg)', 'stroke-width':1.2, opacity:.7}));
+  tripSet(TRIP.p);
+}
+function tripSet(p){
+  const t = TRIP.t, P = t.pts || []; if (!TRIP.geo) return; TRIP.p = Math.max(0, Math.min(1, p)); const f = TRIP.p * (P.length - 1), i = Math.min(P.length - 2, Math.floor(f)), u = f - i, a = TRIP.geo[i], b = TRIP.geo[i + 1];
+  const dot = $('tripDot'); if (dot) { dot.setAttribute('cx', a[0] + (b[0] - a[0]) * u); dot.setAttribute('cy', a[1] + (b[1] - a[1]) * u); }
+  const ph = $('tripPH'); if (ph) { const x = 10 + TRIP.p * 320; ph.setAttribute('x1', x); ph.setAttribute('x2', x); }
+  const q = P[Math.round(f)] || P[0]; $('tripLive').textContent = fmtDur(q[5] || 0) + ' · ' + (q[6] || 0) + ' km/h · ' + nf((q[2] || 0) / 1000, 2) + ' km'; $('tripSlider').value = Math.round(TRIP.p * 1000);
+}
+function tripStop(){ TRIP.on = false; cancelAnimationFrame(TRIP.af); $('tripPlay').textContent = '▶'; }
+function tripPlay(){
+  if (TRIP.on) { tripStop(); return; } if (TRIP.p >= 1) TRIP.p = 0; TRIP.on = true; TRIP.last = 0; $('tripPlay').textContent = '❚❚';
+  const step = ts => { if (!TRIP.on) return; const dt = TRIP.last ? Math.min(.1, (ts - TRIP.last) / 1000) : 0; TRIP.last = ts; tripSet(TRIP.p + dt * TRIP.rate / 30); if (TRIP.p >= 1) { tripStop(); return; } TRIP.af = requestAnimationFrame(step); };
+  TRIP.af = requestAnimationFrame(step);
+}
+function tripOpen(id){
+  const t = H.find(x => x.id === id); if (!t) return; TRIP.t = t; TRIP.p = 0; tripStop(); const d = new Date(t.id), P = t.pts || [];
+  $('tripH').textContent = d.toLocaleDateString('es-CO', {weekday:'long', day:'numeric', month:'long'}).replace(/^./, c => c.toUpperCase());
+  $('tripSub').textContent = d.toLocaleTimeString('es-CO', {hour:'numeric', minute:'2-digit'}) + ' · ' + DL[t.dir];
+  const avg = t.mov > 0 ? t.km / (t.mov / 3600) : 0, vm = t.vmax || (P.length ? Math.max(...P.map(q => q[6] || 0)) : 0), box = $('tripStats'); box.textContent = '';
+  [[nf(t.km, 1), 'km', 'Distancia'], [fmtDur(t.mov), '', 'Tiempo rodando'], [nf(avg, 1), 'km/h', 'Velocidad media'], [String(vm), 'km/h', 'Velocidad máx.'], [t.whkm ? nf(t.whkm, 1) : '—', 'Wh/km', 'Consumo'], ['↑' + t.asc + ' ↓' + t.desc, 'm', 'Subida y bajada']].forEach(c => {
+    const el = document.createElement('div'); el.className = 'card'; const v = document.createElement('div'); v.className = 'cv num'; v.textContent = c[0]; if (c[1]) { const s = document.createElement('small'); s.textContent = c[1]; v.appendChild(s); }
+    const l = document.createElement('div'); l.className = 'cl'; l.textContent = c[2]; el.append(v, l); box.appendChild(el); });
+  tripDraw(); const s = $('trip'); s.classList.remove('out'); s.hidden = false; document.body.style.overflow = 'hidden'; s.scrollTop = 0;
+}
+function tripClose(){ const s = $('trip'); tripStop(); document.body.style.overflow = ''; if (s.hidden) return; s.classList.add('out'); setTimeout(() => { s.hidden = true; s.classList.remove('out'); }, 230); }
+$('tripBack').onclick = tripClose; $('tripPlay').onclick = tripPlay;
+$('tripSlider').oninput = e => { tripStop(); tripSet(+e.target.value / 1000); };
+$('tripSpd').onclick = () => { TRIP.rate = TRIP.rate === 1 ? 2 : TRIP.rate === 2 ? 4 : 1; $('tripSpd').textContent = TRIP.rate + '×'; };
+async function shareFile(f, title){
+  try { if (navigator.canShare && navigator.canShare({files:[f]})) { await navigator.share({files:[f], title}); return; } } catch(e) { if (e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+}
+function tripGpxText(t){
+  const P = t.pts || [], iso = s => new Date(t.id + (s || 0) * 1000).toISOString();
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Rodar" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>Rodar ' + new Date(t.id).toLocaleDateString('es-CO') + '</name></metadata><trk><name>' + DL[t.dir] + '</name><trkseg>'
+    + P.map(q => '<trkpt lat="' + q[0] + '" lon="' + q[1] + '"><time>' + iso(q[5]) + '</time></trkpt>').join('') + '</trkseg></trk></gpx>';
+}
+function tripGpx(t){ if (!t.pts || t.pts.length < 2) return; shareFile(new File([tripGpxText(t)], 'rodar-' + new Date(t.id).toISOString().slice(0, 10) + '.gpx', {type:'application/gpx+xml'}), 'Viaje de patineta'); }
+function rr(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function cardCanvas(t){
+  const W = 1080, Hh = 1350, c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d'), P = t.pts || [];
+  const cond = '"Barlow Condensed","Arial Narrow",system-ui,sans-serif', sans = 'system-ui,"Helvetica Neue",Arial,sans-serif';
+  let q = g.createLinearGradient(0, 0, 0, Hh); q.addColorStop(0, '#1a130e'); q.addColorStop(.55, '#0e1013'); q.addColorStop(1, '#0a0b0e'); g.fillStyle = q; g.fillRect(0, 0, W, Hh);
+  q = g.createRadialGradient(W * .78, 0, 0, W * .78, 0, 760); q.addColorStop(0, 'rgba(255,122,26,.3)'); q.addColorStop(1, 'rgba(255,122,26,0)'); g.fillStyle = q; g.fillRect(0, 0, W, Hh);
+  g.textAlign = 'left'; g.fillStyle = '#f2efe9'; g.font = '600 48px ' + cond; let x = 72; 'RODAR'.split('').forEach(l => { g.fillText(l, x, 112); x += g.measureText(l).width + 12; }); g.fillStyle = '#ff7a1a'; g.beginPath(); g.arc(x + 6, 96, 8, 0, 6.283); g.fill();
+  g.textAlign = 'right'; g.fillStyle = '#98a0a9'; g.font = '400 34px ' + sans; g.fillText(new Date(t.id).toLocaleDateString('es-CO', {day:'numeric', month:'long', year:'numeric'}), W - 72, 108);
+  g.save(); g.translate(72, 170); g.fillStyle = 'rgba(255,255,255,.045)'; rr(g, 0, 0, 936, 660, 40); g.fill();
+  const geo = tripGeo(t, 936, 660, 60);
+  if (geo) { const vm = t.vmax || Math.max(8, ...P.map(p => p[6] || 0)); g.lineCap = g.lineJoin = 'round'; g.lineWidth = 14; for (let i = 1; i < geo.length; i++) { g.strokeStyle = spColor(P[i][6] || 0, vm); g.beginPath(); g.moveTo(geo[i - 1][0], geo[i - 1][1]); g.lineTo(geo[i][0], geo[i][1]); g.stroke(); }
+    g.fillStyle = '#59d38c'; g.beginPath(); g.arc(geo[0][0], geo[0][1], 15, 0, 6.283); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(geo[geo.length - 1][0], geo[geo.length - 1][1], 15, 0, 6.283); g.fill(); g.strokeStyle = '#ff7a1a'; g.lineWidth = 6; g.stroke(); }
+  else { g.fillStyle = '#98a0a9'; g.font = '400 36px ' + sans; g.textAlign = 'center'; g.fillText('Sin recorrido guardado', 468, 340); }
+  g.restore();
+  g.textAlign = 'left'; g.fillStyle = '#f2efe9'; g.font = '600 270px ' + cond; const ks = nf(t.km, 1); g.fillText(ks, 72, 1100); const w = g.measureText(ks).width; g.fillStyle = '#ff7a1a'; g.font = '600 84px ' + cond; g.fillText('KM', 72 + w + 26, 1100);
+  const avg = t.mov > 0 ? t.km / (t.mov / 3600) : 0, st = [['TIEMPO', fmtDur(t.mov)], ['VEL. MEDIA', nf(avg, 1) + ' km/h'], ['CONSUMO', t.whkm ? nf(t.whkm, 1) + ' Wh/km' : '—']];
+  st.forEach((s, i) => { const cx = 72 + i * 320; g.fillStyle = '#98a0a9'; g.font = '400 28px ' + sans; g.fillText(s[0], cx, 1180); g.fillStyle = '#f2efe9'; g.font = '600 62px ' + cond; g.fillText(s[1], cx, 1250); });
+  return c;
+}
+async function shareCard(t){
+  try { await document.fonts.load('600 40px "Barlow Condensed"'); } catch(e) {}
+  cardCanvas(t).toBlob(b => { if (b) shareFile(new File([b], 'rodar-viaje.png', {type:'image/png'}), 'Mi viaje con Rodar'); }, 'image/png');
+}
+$('tripGpx').onclick = () => TRIP.t && tripGpx(TRIP.t); $('tripShare').onclick = () => TRIP.t && shareCard(TRIP.t);
+$('tripDel').onclick = () => { if (!TRIP.t) return; H = H.filter(x => x.id !== TRIP.t.id); try { localStorage.setItem('mp-trips', JSON.stringify(H)); } catch(e) {} tripClose(); renderHist(); render(); }; guard($('tripDel'));
+function addShareBtn(id){ const el = $('sum'), last = el.lastElementChild, b = document.createElement('button'); b.type = 'button'; b.textContent = 'Compartir imagen'; b.onclick = () => { const t = H.find(x => x.id === id); if (t) shareCard(t); }; el.insertBefore(b, last); }
+dragDismiss($('trip'), $('trip').querySelector('.sheet-top'), tripClose);
+(function(){ const s = $('trip'); let x0 = 0, y0 = 0, dx = 0, on = false;
+  s.addEventListener('touchstart', e => { const t0 = e.touches[0]; if (t0.clientX > 28) return; x0 = t0.clientX; y0 = t0.clientY; on = true; dx = 0; s.style.transition = 'none'; }, {passive:true});
+  s.addEventListener('touchmove', e => { if (!on) return; const t0 = e.touches[0]; dx = Math.max(0, t0.clientX - x0); if (Math.abs(t0.clientY - y0) > dx * 1.5 && dx < 20) { on = false; s.style.transform = ''; return; } s.style.transform = 'translateX(' + dx + 'px)'; }, {passive:true});
+  s.addEventListener('touchend', () => { if (!on) return; on = false; s.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1)'; if (dx > 110) { s.style.transform = 'translateX(100%)'; setTimeout(() => { tripClose(); s.style.transform = ''; s.style.transition = ''; }, 240); } else { s.style.transform = ''; setTimeout(() => { s.style.transition = ''; }, 280); } }); })();
+
+$('hapOn').checked = S.haptics !== false; $('hapOn').onchange = e => { S.haptics = e.target.checked; save(); };
 if (!S.onb) onbOpen(0);
 initMap();
 addEventListener('pagehide', saveTrip);
@@ -1169,7 +1329,7 @@ function roadFrame(ts){
 $('roadOn').checked = S.road !== false;
 $('roadOn').onchange = e => { S.road = e.target.checked; save(); if (T.id) { document.body.classList.toggle('road-on', S.road); RD.mode = T.on ? 'ride' : 'rest'; if (S.road) roadStart(); } };
 function go(pg){
-  document.body.dataset.page = pg; $('tabbar').style.setProperty('--i', ['trip', 'map', 'hist', 'set'].indexOf(pg)); document.querySelectorAll('#tabbar button').forEach(b => { b.classList.toggle('on', b.dataset.p === pg); b.setAttribute('aria-current', b.dataset.p === pg ? 'page' : 'false'); }); window.scrollTo(0, 0);
+  document.body.dataset.page = pg; $('topT').textContent = ({hist:'Historial', set:'Ajustes'})[pg] || ''; $('tabbar').style.setProperty('--i', ['trip', 'map', 'hist', 'set'].indexOf(pg)); document.querySelectorAll('#tabbar button').forEach(b => { b.classList.toggle('on', b.dataset.p === pg); b.setAttribute('aria-current', b.dataset.p === pg ? 'page' : 'false'); }); window.scrollTo(0, 0); scrollTick();
   if (pg === 'map') { if (G.tgt) G.pos = G.tgt.slice(); setTimeout(() => { try { if (GLM) GLM.resize(); if (MAP) MAP.invalidateSize(); } catch(e) {} }, 60); }
 }
 document.querySelectorAll('#tabbar button').forEach(b => b.onclick = () => { if (document.body.dataset.page === b.dataset.p) window.scrollTo({top:0, behavior:'smooth'}); else go(b.dataset.p); });
@@ -1186,7 +1346,7 @@ function warmOn(){
     if (T.on) return;
     const a = Math.round(p.coords.accuracy); LF = {lat:p.coords.latitude, lon:p.coords.longitude, t:Date.now()}; if (LOC !== 'ok') setLoc('ok');
     $('gps').textContent = a <= 20 ? 'Señal GPS buena (±' + a + ' m). Listo para iniciar.' : (a <= 60 ? 'Señal regular' : 'Señal débil') + ' (±' + a + ' m). ' + (a <= 60 ? 'Espera un momento.' : 'Sal a un lugar abierto.');
-    $('dbg').textContent = 'v26 · en espera · ±' + a + ' m';
+    $('dbg').textContent = 'v27 · en espera · ±' + a + ' m';
     mapPos(p.coords.latitude, p.coords.longitude);
   }, e => { if (e.code === 1) setLoc('denied'); $('gps').textContent = e.code === 1 ? 'Ubicación desactivada.' : 'Buscando señal GPS…'; },
   {enableHighAccuracy:true, maximumAge:0, timeout:60000});
