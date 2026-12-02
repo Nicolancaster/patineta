@@ -424,10 +424,14 @@ function voiceHint(){
 function say(t, force){
   if ((!S.voice && !force) || !('speechSynthesis' in window)) return;
   try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback';
     const u = new SpeechSynthesisUtterance(t.replace(/:/g, ','));
     const v = (S.voiceName && VOX.find(x => x.voiceURI === S.voiceName)) || VOX[0];
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-CO';
-    u.rate = S.rate || 0.95; u.pitch = 1; speechSynthesis.speak(u);
+    u.rate = S.rate || 0.95; u.pitch = 1;
+    speechSynthesis.cancel();
+    speechSynthesis.resume();
+    speechSynthesis.speak(u);
   } catch(e) {}
 }
 
