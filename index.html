@@ -233,7 +233,7 @@ h2.ph{font:700 2.05rem/1.1 var(--sans);letter-spacing:-.02em;text-transform:none
 <div id="topbar" aria-hidden="true"><span id="topT"></span></div>
 <main>
   <section class="page" data-p="trip">
-    <div class="brand"><b>RODAR</b><i></i><span class="ver">v27</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <div class="brand"><b>RODAR</b><i></i><span class="ver">v28</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
     <canvas id="road" role="img" aria-label="Escena de la carretera"></canvas>
     <div class="gauge">
     <svg viewBox="0 0 300 300" aria-hidden="true">
@@ -269,6 +269,7 @@ h2.ph{font:700 2.05rem/1.1 var(--sans);letter-spacing:-.02em;text-transform:none
   <section class="page" data-p="map">
     <div class="mapwrap"><div id="map" class="mapc"></div><div id="mapmsg" class="mapmsg"><i></i><span id="mapmsgT">Buscando tu ubicación…</span></div></div>
     <button id="dest" class="primary" type="button">Navegar a un destino</button>
+    <div class="grp"><button id="offGo" type="button">Descargar esta zona para usar sin conexión</button><button id="offDel" type="button" class="red">Borrar mapas descargados</button></div><p id="offMsg" class="note"></p>
     <div id="prof" class="card" hidden></div>
   </section>
   <section class="page" data-p="hist">
@@ -319,7 +320,7 @@ h2.ph{font:700 2.05rem/1.1 var(--sans);letter-spacing:-.02em;text-transform:none
   
     <h3 class="gh">Ayuda</h3><label>Guía de inicio<button id="onbAgain" type="button">Ver</button></label>
     <p id="dbg2" class="note"></p>
-    <p id="dbg" class="cap">v27 · sin lecturas todavía</p>
+    <p id="dbg" class="cap">v28 · sin lecturas todavía</p>
   </section>
 </main>
 <nav id="tabbar" aria-label="Secciones"><i id="lens"></i><button type="button" data-p="trip" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1"/></svg><span>Viaje</span></button><button type="button" data-p="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1112 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Mapa</span></button><button type="button" data-p="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>Historial</span></button><button type="button" data-p="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Ajustes</span></button></nav>
@@ -350,6 +351,7 @@ h2.ph{font:700 2.05rem/1.1 var(--sans);letter-spacing:-.02em;text-transform:none
 <script>
 const $ = id => document.getElementById(id);
 const nf = (x, d) => x.toFixed(d).replace('.', ',');
+const OFF = {tpl:null};
 const SV = {v:0, to:0, raf:0};
 function spdTo(x){ SV.to = x; if (!SV.raf) SV.raf = requestAnimationFrame(spdTick); }
 function spdTick(){ SV.raf = 0; const d = SV.to - SV.v; SV.v = Math.abs(d) < .05 ? SV.to : SV.v + d * .22; $('spd').textContent = nf(SV.v, 1); if (SV.v !== SV.to) SV.raf = requestAnimationFrame(spdTick); }
@@ -442,7 +444,7 @@ function setPct(v, auto){
 
 function onPos(p){
   const c = p.coords; LF = {lat:c.latitude, lon:c.longitude, t:Date.now()}; if (LOC !== 'ok') setLoc('ok');
-  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v27 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
+  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v28 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
   if (c.accuracy > 60) { $('gps').textContent = 'Señal débil (±' + Math.round(c.accuracy) + ' m). Sal a un lugar abierto.'; return; }
   const prev = T.last, dt = prev ? (p.timestamp - prev.t) / 1000 : 0;
   if (prev && dt < 0.8 && c.speed == null) return;
@@ -787,7 +789,7 @@ function initMap(){
   loadGL(ok => { if (ok) { try { glInit(); return; } catch(e) {} } MAPINIT = false; initLeaflet(); });
 }
 function glInit(){
-  const m = GLM = new maplibregl.Map({container:'map', style:glStyle(), center:[-75.5812, 6.2442], zoom:15, attributionControl:{compact:true}, cooperativeGestures:true, fadeDuration:0,
+  const m = GLM = new maplibregl.Map({container:'map', style:glStyle(), transformRequest:(url, type) => { if (type === 'Tile' && !OFF.tpl) { const m = url.match(/^(.*\/)(\d+)\/(\d+)\/(\d+)(\.\w+)(\?.*)?$/); if (m) OFF.tpl = m[1] + '{z}/{x}/{y}' + m[5] + (m[6] || ''); } return {url}; }, center:[-75.5812, 6.2442], zoom:15, attributionControl:{compact:true}, cooperativeGestures:true, fadeDuration:0,
     locale:{'CooperativeGesturesHandler.MobileHelpText':'Usa dos dedos para mover el mapa', 'CooperativeGesturesHandler.WindowsHelpText':'Usa Ctrl + rueda para mover el mapa', 'CooperativeGesturesHandler.MacHelpText':'Usa ⌘ + rueda para mover el mapa'}});
   const el = document.createElement('div'); el.className = 'me'; el.innerHTML = '<b></b>';
   GM = new maplibregl.Marker({element:el, rotationAlignment:'map', pitchAlignment:'map'}).setLngLat([-75.5812, 6.2442]).addTo(m);
@@ -1121,6 +1123,24 @@ dragDismiss($('trip'), $('trip').querySelector('.sheet-top'), tripClose);
   s.addEventListener('touchmove', e => { if (!on) return; const t0 = e.touches[0]; dx = Math.max(0, t0.clientX - x0); if (Math.abs(t0.clientY - y0) > dx * 1.5 && dx < 20) { on = false; s.style.transform = ''; return; } s.style.transform = 'translateX(' + dx + 'px)'; }, {passive:true});
   s.addEventListener('touchend', () => { if (!on) return; on = false; s.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1)'; if (dx > 110) { s.style.transform = 'translateX(100%)'; setTimeout(() => { tripClose(); s.style.transform = ''; s.style.transition = ''; }, 240); } else { s.style.transform = ''; setTimeout(() => { s.style.transition = ''; }, 280); } }); })();
 
+
+function offInfo(extra){ const o = S.offline; $('offMsg').textContent = o ? 'Zona descargada el ' + new Date(o.t).toLocaleDateString('es-CO', {day:'numeric', month:'long'}) + ' (unos 10 km a la redonda, ' + o.n + ' piezas)' + (extra || '') + '. Usa el estilo Rodar o CARTO.' : 'Aún no has descargado ninguna zona. Descarga la de tus rutas con buena señal para que el mapa funcione sin internet.'; }
+async function offDownload(){
+  const m = $('offMsg');
+  if (!GLM) { m.textContent = 'El mapa de 3D no está listo. Ábrelo un momento y vuelve a intentar.'; return; }
+  if (!OFF.tpl) { m.textContent = 'Deja que el mapa cargue unos segundos y vuelve a intentar.'; return; }
+  if (!(navigator.serviceWorker && navigator.serviceWorker.controller)) { m.textContent = 'Cierra la app y ábrela de nuevo una vez para activar los mapas sin conexión.'; return; }
+  const k = GLM.getCenter(), c = LF ? {lat:LF.lat, lon:LF.lon} : {lat:k.lat, lon:k.lng}, dl = 10 / 111, dn = 10 / (111 * Math.cos(c.lat * Math.PI / 180)), urls = [];
+  for (let z = 9; z <= 14; z++) { const n = Math.pow(2, z), tx = lo => Math.floor((lo + 180) / 360 * n), ty = la => { const r = la * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n); };
+    for (let x = tx(c.lon - dn); x <= tx(c.lon + dn); x++) for (let y = ty(c.lat + dl); y <= ty(c.lat - dl); y++) urls.push(OFF.tpl.replace('{z}', z).replace('{x}', x).replace('{y}', y)); }
+  let ok = 0, bad = 0, i = 0; $('offGo').disabled = true;
+  const work = async () => { while (i < urls.length) { const u = urls[i++]; try { const r = await fetch(u); if (r.ok) ok++; else bad++; } catch(e) { bad++; } m.textContent = 'Descargando… ' + (ok + bad) + ' de ' + urls.length; } };
+  await Promise.all([work(), work(), work(), work()]); $('offGo').disabled = false;
+  if (ok) { S.offline = {t:Date.now(), n:ok}; save(); } offInfo(bad ? ' (' + bad + ' no se pudieron bajar)' : '');
+}
+$('offGo').onclick = offDownload;
+$('offDel').onclick = async () => { try { await caches.delete('rodar-maps'); } catch(e) {} S.offline = null; save(); offInfo(); }; guard($('offDel'));
+offInfo();
 $('hapOn').checked = S.haptics !== false; $('hapOn').onchange = e => { S.haptics = e.target.checked; save(); };
 if (!S.onb) onbOpen(0);
 initMap();
@@ -1346,7 +1366,7 @@ function warmOn(){
     if (T.on) return;
     const a = Math.round(p.coords.accuracy); LF = {lat:p.coords.latitude, lon:p.coords.longitude, t:Date.now()}; if (LOC !== 'ok') setLoc('ok');
     $('gps').textContent = a <= 20 ? 'Señal GPS buena (±' + a + ' m). Listo para iniciar.' : (a <= 60 ? 'Señal regular' : 'Señal débil') + ' (±' + a + ' m). ' + (a <= 60 ? 'Espera un momento.' : 'Sal a un lugar abierto.');
-    $('dbg').textContent = 'v27 · en espera · ±' + a + ' m';
+    $('dbg').textContent = 'v28 · en espera · ±' + a + ' m';
     mapPos(p.coords.latitude, p.coords.longitude);
   }, e => { if (e.code === 1) setLoc('denied'); $('gps').textContent = e.code === 1 ? 'Ubicación desactivada.' : 'Buscando señal GPS…'; },
   {enableHighAccuracy:true, maximumAge:0, timeout:60000});
