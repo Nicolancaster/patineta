@@ -229,6 +229,7 @@ h2.ph{font:700 2.05rem/1.1 var(--sans);letter-spacing:-.02em;text-transform:none
 #toast{position:fixed;left:50%;transform:translate(-50%,10px);bottom:calc(96px + env(safe-area-inset-bottom,0px));max-width:min(90vw,420px);padding:10px 16px;border-radius:16px;background:rgba(34,38,46,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);color:var(--fg);font-size:.92rem;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:40}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 :root[data-theme="light"] #toast{background:rgba(255,255,255,.88)}
+#dbg3{white-space:pre-line}
 </style>
 </head>
 <body data-page="trip">
@@ -237,7 +238,7 @@ h2.ph{font:700 2.05rem/1.1 var(--sans);letter-spacing:-.02em;text-transform:none
 <div id="topbar" aria-hidden="true"><span id="topT"></span></div>
 <main>
   <section class="page" data-p="trip">
-    <div class="brand"><b>RODAR</b><i></i><span class="ver">v29</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <div class="brand"><b>RODAR</b><i></i><span class="ver">v30</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
     <canvas id="road" role="img" aria-label="Escena de la carretera"></canvas>
     <div class="gauge">
     <svg viewBox="0 0 300 300" aria-hidden="true">
@@ -325,7 +326,7 @@ h2.ph{font:700 2.05rem/1.1 var(--sans);letter-spacing:-.02em;text-transform:none
     <h3 class="gh">Ayuda</h3><label>Guía de inicio<button id="onbAgain" type="button">Ver</button></label>
     <p id="dbg3" class="note"></p>
     <p id="dbg2" class="note"></p>
-    <p id="dbg" class="cap">v29 · sin lecturas todavía</p>
+    <p id="dbg" class="cap">v30 · sin lecturas todavía</p>
   </section>
 </main>
 <nav id="tabbar" aria-label="Secciones"><i id="lens"></i><button type="button" data-p="trip" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1"/></svg><span>Viaje</span></button><button type="button" data-p="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1112 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Mapa</span></button><button type="button" data-p="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>Historial</span></button><button type="button" data-p="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Ajustes</span></button></nav>
@@ -431,7 +432,18 @@ function voiceHint(){
 }
 let TT = 0, VT = '';
 function toast(t){ const e = $('toast'); if (!e) return; e.textContent = t; e.classList.add('show'); clearTimeout(TT); TT = setTimeout(() => e.classList.remove('show'), 4200); }
-function vlog(s){ VT = s + ' (' + new Date().toLocaleTimeString('es-CO') + ')'; const e = $('dbg3'); if (e) e.textContent = 'voz: ' + VT; }
+const VL = [], SQ = {q:[], cur:null, tid:0, base:2500, per:120};
+function vlog(s){ VL.unshift(new Date().toLocaleTimeString('es-CO') + ' · ' + s); VL.length = Math.min(VL.length, 7); const e = $('dbg3'); if (e) e.textContent = 'voz:\n' + VL.join('\n'); }
+function speakNext(){
+  if (SQ.cur || !SQ.q.length) return;
+  const u = SQ.q.shift(); SQ.cur = u; clearTimeout(SQ.tid);
+  const retry = () => { if (u.voice && !u._r) { const u2 = new SpeechSynthesisUtterance(u.text); u2.lang = 'es-CO'; u2.rate = u.rate; u2.pitch = 1; u2._r = 1; SQ.q.unshift(u2); vlog('reintento con la voz por defecto'); } };
+  const done = (why, bad) => { if (SQ.cur !== u) return; clearTimeout(SQ.tid); SQ.cur = null; vlog(why); if (bad) retry(); setTimeout(speakNext, 150); };
+  u.onstart = () => vlog('hablando'); u.onend = () => done('terminó', false); u.onerror = ev => done('error: ' + (ev.error || '?'), true); u.onboundary = ev => { u._ci = ev.charIndex; };
+  SQ.tid = setTimeout(() => { if (SQ.cur !== u) return; vlog('se trabó (letra ' + (u._ci || 0) + ' de ' + u.text.length + '); reinicio la voz'); try { speechSynthesis.cancel(); } catch(e) {} SQ.cur = null; retry(); setTimeout(speakNext, 400); }, SQ.base + u.text.length * SQ.per);
+  vlog('dice con ' + (u.voice ? u.voice.name : 'voz por defecto') + ': ' + u.text.slice(0, 30));
+  try { if (speechSynthesis.paused) speechSynthesis.resume(); speechSynthesis.speak(u); } catch(e) { done('no pude hablar', false); }
+}
 function say(t, force){
   if (!S.voice && !force) return;
   toast(t); if (!('speechSynthesis' in window)) { vlog('este navegador no tiene voz'); return; }
@@ -439,10 +451,12 @@ function say(t, force){
     const u = new SpeechSynthesisUtterance(t.replace(/:/g, ','));
     const v = (S.voiceName && VOX.find(x => x.voiceURI === S.voiceName)) || VOX[0];
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-CO';
-    u.rate = S.rate || 0.95; u.pitch = 1; u.onstart = () => vlog('hablando'); u.onend = () => vlog('terminó'); u.onerror = ev => vlog('error: ' + (ev.error || '?')); vlog('pidió: ' + t.slice(0, 38));
-    try { if (speechSynthesis.paused) speechSynthesis.resume(); } catch(e) {} speechSynthesis.speak(u);
-  } catch(e) {}
+    u.rate = S.rate || 0.95; u.pitch = 1;
+    SQ.q.push(u); while (SQ.q.length > 2) SQ.q.shift();
+    speakNext();
+  } catch(e) { vlog('error al preparar: ' + e.message); }
 }
+document.addEventListener('visibilitychange', () => { const v = document.visibilityState === 'visible'; vlog('app ' + (v ? 'visible' : 'en segundo plano')); if (v) { try { speechSynthesis.cancel(); } catch(e) {} SQ.cur = null; SQ.q = []; } });
 
 function setPct(v, auto){
   v = Math.max(0, Math.min(100, Math.round(v)));
@@ -457,7 +471,7 @@ function setPct(v, auto){
 
 function onPos(p){
   const c = p.coords; LF = {lat:c.latitude, lon:c.longitude, t:Date.now()}; if (LOC !== 'ok') setLoc('ok');
-  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v29 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
+  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v30 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
   if (c.accuracy > 60) { $('gps').textContent = 'Señal débil (±' + Math.round(c.accuracy) + ' m). Sal a un lugar abierto.'; return; }
   const prev = T.last, dt = prev ? (p.timestamp - prev.t) / 1000 : 0;
   if (prev && dt < 0.8 && c.speed == null) return;
@@ -1162,7 +1176,6 @@ async function offDownload(){
 $('offGo').onclick = offDownload;
 $('offDel').onclick = async () => { try { await caches.delete('rodar-maps'); } catch(e) {} S.offline = null; save(); offInfo(); }; guard($('offDel'));
 offInfo();
-['click', 'touchend'].forEach(ev => document.addEventListener(ev, function f(){ document.removeEventListener(ev, f, true); try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch(e) {} }, true));
 $('hapOn').checked = S.haptics !== false; $('hapOn').onchange = e => { S.haptics = e.target.checked; save(); };
 if (!S.onb) onbOpen(0);
 initMap();
@@ -1388,7 +1401,7 @@ function warmOn(){
     if (T.on) return;
     const a = Math.round(p.coords.accuracy); LF = {lat:p.coords.latitude, lon:p.coords.longitude, t:Date.now()}; if (LOC !== 'ok') setLoc('ok');
     $('gps').textContent = a <= 20 ? 'Señal GPS buena (±' + a + ' m). Listo para iniciar.' : (a <= 60 ? 'Señal regular' : 'Señal débil') + ' (±' + a + ' m). ' + (a <= 60 ? 'Espera un momento.' : 'Sal a un lugar abierto.');
-    $('dbg').textContent = 'v29 · en espera · ±' + a + ' m';
+    $('dbg').textContent = 'v30 · en espera · ±' + a + ' m';
     mapPos(p.coords.latitude, p.coords.longitude);
   }, e => { if (e.code === 1) setLoc('denied'); $('gps').textContent = e.code === 1 ? 'Ubicación desactivada.' : 'Buscando señal GPS…'; },
   {enableHighAccuracy:true, maximumAge:0, timeout:60000});
