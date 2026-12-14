@@ -1,7 +1,7 @@
-const C = 'rodar-v3', MAPC = 'rodar-maps', F = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'barlow-400.woff2', 'barlow-600.woff2', 'barlow-condensed-600.woff2'];
+const C = 'rodar-v4', MAPC = 'rodar-maps', DATAC = 'rodar-data', F = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'barlow-400.woff2', 'barlow-600.woff2', 'barlow-condensed-600.woff2'];
 const MAPH = /(^|\.)(cartocdn\.com|jsdelivr\.net)$/;
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => Promise.all(F.map(u => c.add(u).catch(() => {}))))); self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== MAPC).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== MAPC && x !== DATAC).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 async function trim(c){ const k = await c.keys(); if (k.length > 4000) for (let i = 0; i < 300; i++) await c.delete(k[i]); }
 async function mapFetch(req, e){
   const c = await caches.open(MAPC), m = await c.match(req), u = new URL(req.url);
