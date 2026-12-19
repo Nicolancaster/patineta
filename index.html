@@ -250,6 +250,15 @@ body[data-page="map"] main{padding:0;height:0;overflow:hidden}
 .fab[hidden]{display:none}.fab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .mapwrap #prof{position:absolute;left:12px;right:74px;bottom:calc(98px + env(safe-area-inset-bottom,0px));z-index:5;margin:0;max-height:150px;overflow:hidden}
 :root[data-theme="light"] .searchbar,:root[data-theme="light"] .fab{background:rgba(255,255,255,.88)}
+
+#dest.searchbar{display:flex;width:calc(100% - 24px);margin:0;padding:13px 16px;font-size:1rem;font-weight:400}
+.mapchips{top:calc(env(safe-area-inset-top,0px) + 74px)}.cleg{top:calc(env(safe-area-inset-top,0px) + 118px)}
+.mapwrap #prof{left:12px;right:72px;padding:8px 12px 6px;max-height:112px;border-radius:14px;background:rgba(23,26,31,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.mapwrap #prof .cl{margin:0 0 4px;font-size:.72rem;letter-spacing:.03em;text-transform:none;color:var(--fg)}
+.mapwrap #prof svg{display:block;height:52px;width:100%}
+.mapwrap #prof .sub{margin:4px 0 0;font-size:.72rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-theme="light"] .mapwrap #prof{background:rgba(255,255,255,.88)}
+.maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
 </style>
 </head>
 <body data-page="trip">
@@ -258,7 +267,7 @@ body[data-page="map"] main{padding:0;height:0;overflow:hidden}
 <div id="topbar" aria-hidden="true"><span id="topT"></span></div>
 <main>
   <section class="page" data-p="trip">
-    <div class="brand"><b>RODAR</b><i></i><span class="ver">v33</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <div class="brand"><b>RODAR</b><i></i><span class="ver">v34</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
     <canvas id="road" role="img" aria-label="Escena de la carretera"></canvas>
     <div class="gauge">
     <svg viewBox="0 0 300 300" aria-hidden="true">
@@ -345,7 +354,7 @@ body[data-page="map"] main{padding:0;height:0;overflow:hidden}
     <h3 class="gh">Ayuda</h3><label>Guía de inicio<button id="onbAgain" type="button">Ver</button></label>
     <p id="dbg3" class="note"></p>
     <p id="dbg2" class="note"></p>
-    <p id="dbg" class="cap">v33 · sin lecturas todavía</p>
+    <p id="dbg" class="cap">v34 · sin lecturas todavía</p>
   </section>
 </main>
 <nav id="tabbar" aria-label="Secciones"><i id="lens"></i><button type="button" data-p="trip" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1"/></svg><span>Viaje</span></button><button type="button" data-p="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1112 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Mapa</span></button><button type="button" data-p="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>Historial</span></button><button type="button" data-p="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Ajustes</span></button></nav>
@@ -505,7 +514,7 @@ function setPct(v, auto){
 
 function onPos(p){
   const c0 = p.coords, fl = abUpdate(c0.latitude, c0.longitude, c0.accuracy, p.timestamp), c = {latitude:fl[0], longitude:fl[1], accuracy:c0.accuracy, speed:c0.speed, heading:c0.heading, altitude:c0.altitude, altitudeAccuracy:c0.altitudeAccuracy}; LF = {lat:c.latitude, lon:c.longitude, t:Date.now()}; if (LOC !== 'ok') setLoc('ok');
-  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v33 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
+  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v34 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
   if (c.accuracy > 60) { $('gps').textContent = 'Señal débil (±' + Math.round(c.accuracy) + ' m). Sal a un lugar abierto.'; return; }
   const prev = T.last, dt = prev ? (p.timestamp - prev.t) / 1000 : 0;
   if (prev && dt < 0.8 && c.speed == null) return;
@@ -727,7 +736,7 @@ function drawProfile(){
   const sy = v => 84 - (v - mn) / Math.max(1, mx - mn) * 76;
   const d = P.map((q, i) => (i ? 'L' : 'M') + (q[2] / D * 300).toFixed(1) + ' ' + sy(ys[i]).toFixed(1)).join('');
   PS = {D, sy};
-  el.innerHTML = '<div class="cl">Perfil de altura de la ruta (' + nf(D / 1000, 1) + ' km, de ' + Math.round(mn) + ' a ' + Math.round(mx) + ' m relativos)</div><svg viewBox="0 0 300 90" width="100%" role="img" aria-label="Perfil de altura"><path d="' + d + 'L300 90L0 90Z" fill="var(--bar)" opacity=".5"/><path d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="2.5"/><circle id="pm" r="5" cx="-10" cy="-10" fill="var(--bad)"/></svg><div class="sub" id="pt">Ruta guardada. Inicia el viaje sobre la ruta para ver tu avance.</div>';
+  el.innerHTML = '<div class="cl">Altura · ' + nf(D / 1000, 1) + ' km · ' + Math.round(mx - mn) + ' m de desnivel</div><svg viewBox="0 0 300 90" width="100%" preserveAspectRatio="none" role="img" aria-label="Perfil de altura"><path d="' + d + 'L300 90L0 90Z" fill="var(--bar)" opacity=".5"/><path d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="2.5"/><circle id="pm" r="5" cx="-10" cy="-10" fill="var(--bad)"/></svg><div class="sub" id="pt">Ruta guardada. Inicia el viaje sobre la ruta para ver tu avance.</div>';
   el.hidden = false;
 }
 function moveProfile(ar){
@@ -1483,7 +1492,7 @@ function warmOn(){
     if (T.on) return;
     const a = Math.round(p.coords.accuracy); LF = {lat:p.coords.latitude, lon:p.coords.longitude, t:Date.now()}; if (LOC !== 'ok') setLoc('ok');
     $('gps').textContent = a <= 20 ? 'Señal GPS buena (±' + a + ' m). Listo para iniciar.' : (a <= 60 ? 'Señal regular' : 'Señal débil') + ' (±' + a + ' m). ' + (a <= 60 ? 'Espera un momento.' : 'Sal a un lugar abierto.');
-    $('dbg').textContent = 'v33 · en espera · ±' + a + ' m';
+    $('dbg').textContent = 'v34 · en espera · ±' + a + ' m';
     mapPos(p.coords.latitude, p.coords.longitude);
   }, e => { if (e.code === 1) setLoc('denied'); $('gps').textContent = e.code === 1 ? 'Ubicación desactivada.' : 'Buscando señal GPS…'; },
   {enableHighAccuracy:true, maximumAge:0, timeout:60000});
