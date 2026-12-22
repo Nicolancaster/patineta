@@ -318,6 +318,63 @@ details.more .note{margin:10px 0 0}
 .mapchips .chip{font-weight:600;letter-spacing:0;text-transform:none}
 :root[data-theme="light"] .fab{background:rgba(255,255,255,.94);border-color:rgba(24,26,30,.14);box-shadow:0 2px 10px rgba(60,50,30,.16)}
 
+
+/* Borrador visual: tablero urbano y animación del rider. Solo presentación; funciones y datos se mantienen. */
+:root{--accent:#ff7a1a;--card:#191c20;--card2:#202328;--line:rgba(255,255,255,.075);--track:#30343a;--bar:rgba(240,120,36,.28)}
+:root[data-theme="light"]{--accent:#b94a05;--card:#fff;--card2:#f1eee8;--line:rgba(32,34,38,.09);--track:#dedbd5;--bar:rgba(185,74,5,.17)}
+.brand{margin:10px 0 4px}.brand b{letter-spacing:.16em}.brand .ver{font-size:.7rem;letter-spacing:.02em}
+/* Velocímetro: menos biseles, ticks y adornos; foco en la lectura. */
+.gauge{width:min(68vw,280px);margin:4px auto 0}
+.gauge svg>circle:first-of-type{display:none}
+.gauge svg>g{display:none}
+.gauge svg>circle:last-of-type{display:none}
+.gauge svg>circle:nth-of-type(4){fill:var(--card);stroke:none}
+#spd{font-size:clamp(4rem,19vw,5.2rem);font-weight:600;letter-spacing:-.035em}
+.gl{font-size:.72rem;letter-spacing:.14em;margin-bottom:1px}
+.wb{right:3%;bottom:8%;width:auto;min-width:62px;aspect-ratio:auto;padding:6px 9px;border:1px solid var(--line);border-radius:10px;background:var(--card);gap:2px}
+.wb b{font-size:1.1rem}.wb span{font-size:.68rem;letter-spacing:.08em}
+.range{border-radius:12px;margin-top:8px}.fill{opacity:.72}
+.rin{padding:10px 13px;align-items:center}.rin span{font-size:.86rem}.rin b{font-size:1.42rem}
+.rin b:last-child{display:none}
+.bat{margin-top:4px;gap:10px}.bat button{width:44px;height:44px;border-radius:12px;background:transparent;font-size:1.35rem;color:var(--mut)}
+.bi input{font-size:2.25rem}.bi span{font-size:1.08rem;color:var(--mut)}
+#gps{border:0;background:transparent;padding:3px 8px;margin:7px auto;color:var(--mut);font-size:.84rem}
+.seg{margin-top:8px;padding:3px;border-radius:12px;background:var(--card);gap:2px}
+.seg button{padding:9px 4px;border-radius:9px;color:var(--mut)}
+.seg button.on{background:var(--card2);color:var(--accent);box-shadow:inset 0 0 0 1px var(--line)}
+#go{padding:15px;font-size:1.04rem;border-radius:12px;letter-spacing:0}
+.cards{gap:8px;margin:10px 0}.card{border-radius:12px;padding:12px}.cv{font-size:1.8rem}.cl{letter-spacing:.045em}
+h2.ph{font-size:1.55rem;letter-spacing:.01em;text-transform:none;margin:20px 0 10px}
+.gh{margin:22px 0 6px;font-size:.9rem;letter-spacing:.015em;text-transform:none;color:var(--fg);font-weight:600}
+/* Navegación inferior: sólida y calmada, sin cristal ni rebote decorativo. */
+#tabbar{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none;border-color:var(--line);box-shadow:0 6px 20px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.035);padding:5px}
+#tabbar::before{display:none}#lens{background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);transition:transform .2s ease}
+#tabbar button{letter-spacing:0;font-weight:500;color:var(--mut)}#tabbar button.on{color:var(--accent)}
+:root[data-theme="light"] #tabbar{background:rgba(255,255,255,.97);border-color:var(--line);box-shadow:0 5px 18px rgba(55,48,40,.13)}
+:root[data-theme="light"] #lens{background:var(--card2);box-shadow:inset 0 0 0 1px var(--line)}
+:root[data-theme="light"] #tabbar button{color:var(--mut)}:root[data-theme="light"] #tabbar button.on{color:var(--accent)}
+/* Espaciado editorial y controles sencillos en pantallas largas. */
+[data-p="hist"]>.note,[data-p="set"]>.note{margin-left:0;margin-right:0;line-height:1.5}
+[data-p="set"] label{min-height:48px;border-color:var(--line);font-size:.91rem}
+[data-p="set"] label input:not([type=checkbox]),[data-p="set"] label select{border-radius:8px}
+.empty{border-radius:12px;box-shadow:none}
+button{transition:background-color .16s ease,border-color .16s ease,transform .08s ease}
+.page:not([data-p="map"]){animation-duration:.16s}
+#tabbar button svg{transition:none}#tabbar button.on svg{transform:none}
+@media(prefers-reduced-motion:reduce){.page{animation:none!important}}
+
+
+/* Historial: viajes primero, planificador aparte y acciones delicadas al final. */
+.hist-draft{display:none;grid-template-columns:minmax(0,1fr)}
+body[data-page="hist"] .hist-draft{display:grid;gap:0}
+.hist-draft>.ph{order:0}.hist-draft>#chart{order:1}.hist-draft>#hist{order:2}
+.hist-draft>p.note:not(#chOut){order:3}
+.hist-draft>.gh{order:4;margin-top:28px}
+.hist-draft>.grp:not(.hist-actions){order:5}
+.hist-draft>#chOut{order:6}
+.hist-draft>.hist-actions-label{order:7;margin:28px 0 5px;color:var(--fg);font-size:.9rem;font-weight:600}
+.hist-draft>.grp.hist-actions{order:8;margin-top:2px}
+
 </style>
 </head>
 <body data-page="trip">
@@ -326,7 +383,7 @@ details.more .note{margin:10px 0 0}
 <div id="topbar" aria-hidden="true"><span id="topT"></span></div>
 <main>
   <section class="page" data-p="trip">
-    <div class="brand"><b>RODAR</b><i></i><span class="ver">v39</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <div class="brand"><b>RODAR</b><i></i><span class="ver">borrador visual</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
     <canvas id="road" role="img" aria-label="Escena de la carretera"></canvas>
     <div class="gauge">
     <svg viewBox="0 0 300 300" aria-hidden="true">
@@ -363,11 +420,12 @@ details.more .note{margin:10px 0 0}
     <div class="mapwrap"><div id="map" class="mapc"></div><button id="dest" class="searchbar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>¿A dónde vamos?</span></button><div class="mapchips"><button id="cicBtn" type="button" class="chip on">Ciclorrutas</button></div><div id="cicLeg" class="cleg"><div><i class="s"></i>Ciclorruta separada</div><div><i class="l"></i>Ciclobanda o carril</div><div><i class="p"></i>Calle compartida</div></div><div id="mapmsg" class="mapmsg"><i></i><span id="mapmsgT">Buscando tu ubicación…</span></div><button id="recBtn" class="fab" type="button" aria-label="Seguir mi ubicación" title="Seguir mi ubicación" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg><span>Seguirme</span></button><div id="prof" class="card" hidden></div></div>
     <div class="grp"><button id="cicUp" type="button">Actualizar ciclorrutas de Medellín</button><button id="offGo" type="button">Descargar esta zona para usar sin conexión</button><button id="offDel" type="button" class="red">Borrar mapas descargados</button></div><p id="cicMsg" class="note"></p><p id="offMsg" class="note"></p>
   </section>
-  <section class="page" data-p="hist">
+  <section class="page hist-draft" data-p="hist">
     <h2 class="ph">Historial</h2>
     <div id="chart"></div>
     <div id="hist" class="note">Aún no hay viajes guardados.</div>
     <p class="note">Los viajes se guardan al pausar o finalizar. Con 2 km o más en una dirección (ida o vuelta), Rodar usa tu consumo real como punto de partida.</p>
+    <div class="hist-actions-label">Datos y respaldo</div>
     <button id="exp" type="button">Exportar a CSV</button>
     <button id="clr" type="button">Borrar historial</button>
     <button id="clrAll" type="button">Borrar todos mis datos</button>
@@ -400,7 +458,6 @@ details.more .note{margin:10px 0 0}
     <p id="vq" class="note"></p>
     <label>Velocidad de la voz<input id="rate" type="range" min="0.7" max="1.2" step="0.05" style="width:140px"></label>
     <label>Probar la voz<button id="vtest" type="button">Escuchar</button></label>
-    <p class="note">Rodar usa las voces de tu iPhone. Para una más natural, descarga una “Mejorada” o “Premium” en Ajustes → Accesibilidad → Contenido hablado → Voces → Español, y elígela aquí.</p>
     <h3 class="gh">Navegación</h3><label>Clave de OpenRouteService<input id="orsKey" type="password" autocomplete="off" style="width:150px"></label>
     <p class="note">Sirve para buscar destinos y calcular rutas más rápido. Se guarda solo en este celular. Sin clave, la app usa servidores de respaldo, más lentos. Se obtiene gratis en openrouteservice.org.</p>
     <h3 class="gh">Viaje</h3><label>Pausar si estás detenido (min, 0 = nunca)<input id="autoP" type="number" inputmode="numeric" min="0" style="width:90px"></label>
@@ -414,7 +471,7 @@ details.more .note{margin:10px 0 0}
     <h3 class="gh">Ayuda</h3><label>Guía de inicio<button id="onbAgain" type="button">Ver</button></label>
     <p id="dbg3" class="note"></p>
     <p id="dbg2" class="note"></p>
-    <p id="dbg" class="cap">v39 · sin lecturas todavía</p>
+    <p id="dbg" class="cap">borrador visual · sin lecturas todavía</p>
   </section>
 </main>
 <nav id="tabbar" aria-label="Secciones"><i id="lens"></i><button type="button" data-p="trip" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1"/></svg><span>Viaje</span></button><button type="button" data-p="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1112 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Mapa</span></button><button type="button" data-p="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>Historial</span></button><button type="button" data-p="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Ajustes</span></button></nav>
@@ -586,7 +643,7 @@ function setPct(v, auto){
 
 function onPos(p){
   const c0 = p.coords, fl = abUpdate(c0.latitude, c0.longitude, c0.accuracy, p.timestamp), c = {latitude:fl[0], longitude:fl[1], accuracy:c0.accuracy, speed:c0.speed, heading:c0.heading, altitude:c0.altitude, altitudeAccuracy:c0.altitudeAccuracy}; LF = {lat:c.latitude, lon:c.longitude, t:Date.now()}; refreshAutoTheme(); if (LOC !== 'ok') setLoc('ok');
-  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v39 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
+  T.n = (T.n || 0) + 1; $('dbg').textContent = 'borrador visual · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
   if (c.accuracy > 60) { $('gps').textContent = 'Señal débil (±' + Math.round(c.accuracy) + ' m). Sal a un lugar abierto.'; return; }
   const prev = T.last, dt = prev ? (p.timestamp - prev.t) / 1000 : 0;
   if (prev && dt < 0.8 && c.speed == null) return;
@@ -1224,7 +1281,7 @@ function groupLists(sec){
   });
   if (g) flush();
 }
-(function(){ const hs = document.querySelector('[data-p="hist"]'); const b = ['exp', 'clr', 'clrAll'].map(id => $(id)); const g = document.createElement('div'); g.className = 'grp'; b[0].before(g); b.forEach(x => g.appendChild(x)); $('clr').classList.add('red'); $('clrAll').classList.add('red');
+(function(){ const hs = document.querySelector('[data-p="hist"]'); const b = ['exp', 'clr', 'clrAll'].map(id => $(id)); const g = document.createElement('div'); g.className = 'grp hist-actions'; b[0].before(g); b.forEach(x => g.appendChild(x)); $('clr').classList.add('red'); $('clrAll').classList.add('red');
   groupLists(document.querySelector('[data-p="set"]')); groupLists(hs); })();
 function dragDismiss(sheet, handle, close){
   let y0 = 0, dy = 0, t0 = 0, on = false;
@@ -1536,26 +1593,72 @@ function drawHuman(g, A, o){
   for (let i = 0; i < 3; i++) limb(g, [Hp(-6 + i * 3.8, -10.6 - i * .5), Hp(-3.4 + i * 3.8, -11.6 - i * .5)], 1.1, '#0b0e12');
   g.strokeStyle = A; g.lineWidth = 1.4; g.beginPath(); g.moveTo(hd[0] - 11.6, hd[1] - 3); g.quadraticCurveTo(hd[0] - 11, hd[1] - 9.5, hd[0] - 4.5, hd[1] - 13.6); g.stroke();
   limb(g, [Hp(-6.4, 1), Hp(-5.4, 8.4), Hp(-.6, 11.6), Hp(5.8, 12.4)], 1, '#0d1116'); dot(g, Hp(-.6, 11.6), 1.4, '#a9b4bf');
+  // Detalles discretos de casco, ropa y equipo: volumen sin aspecto caricaturesco.
+  g.strokeStyle = 'rgba(12,16,21,.72)'; g.lineWidth = 1.05; g.beginPath(); g.moveTo(hd[0] - 8.7, hd[1] - 2); g.quadraticCurveTo(hd[0] - 8.2, hd[1] + 7.8, hd[0] + 1.4, hd[1] + 12.4); g.stroke();
+  g.strokeStyle = 'rgba(225,235,242,.24)'; g.lineWidth = .8; g.beginPath(); g.moveTo(hd[0] - 7.2, hd[1] - 7.8); g.quadraticCurveTo(hd[0] - 1.5, hd[1] - 12.8, hd[0] + 4.4, hd[1] - 11.8); g.stroke();
+  // Costuras, cierre y pliegues finos en la chaqueta.
+  const zipA = lp(hip, sh, .1), zipB = lp(hip, sh, .82);
+  limb(g, [[zipA[0] + 4.2, zipA[1]], [zipB[0] + 4.2, zipB[1]]], .8, 'rgba(220,228,215,.42)');
+  limb(g, [lp(hip, sh, .34), lp(hip, sh, .48), lp(hip, sh, .53)].map(q => [q[0] + 8.2, q[1] + 2.2]), .75, 'rgba(13,20,15,.42)');
+  limb(g, [lp(e1, w1, .62), lp(e1, w1, .7)].map(q => [q[0] - 1.8, q[1] + 2]), .8, 'rgba(230,235,224,.3)');
+  // Doblez suave en la rodilla y paneles de la zapatilla.
+  limb(g, [[k2[0] - 3.5, k2[1] + 3.4], [k2[0] + 1.6, k2[1] + 4.8], [k2[0] + 4.5, k2[1] + 3.5]], .75, 'rgba(39,35,29,.35)');
 }
 function drawScooter(g, A, ang, blur, beam){
-  const K = '#12171e', OR = '#ff7a1a', st = t => [33 - 11 * t, -32 - 76 * t];
-  g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(0, 3, 62, 5, 0, 0, 6.283); g.fill();
-  if (beam) { const q = g.createLinearGradient(40, 0, 175, 0); q.addColorStop(0, A); q.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = .2 * beam; g.fillStyle = q; g.beginPath(); g.moveTo(40, -36); g.lineTo(175, -14); g.lineTo(175, -60); g.closePath(); g.fill(); g.globalAlpha = 1; }
-  [-40, 40].forEach(x => { g.save(); g.translate(x, -12);
-    g.strokeStyle = '#06090d'; g.lineWidth = 6.5; g.beginPath(); g.arc(0, 0, 8.8, 0, 6.283); g.stroke();
-    g.strokeStyle = '#6a7b8c'; g.lineWidth = 1.3; g.beginPath(); g.arc(0, 0, 5.4, 0, 6.283); g.stroke();
-    g.rotate(ang); g.globalAlpha = Math.max(.15, 1 - blur); g.beginPath(); for (let k = 0; k < 5; k++) { g.moveTo(0, 0); g.lineTo(5.4 * Math.cos(k * 1.2566), 5.4 * Math.sin(k * 1.2566)); } g.stroke();
-    g.globalAlpha = 1; dot(g, [0, 0], 2, '#2b3441'); dot(g, [0, 0], .9, A); g.restore(); });
-  g.strokeStyle = K; g.lineWidth = 3.2; g.lineCap = 'round'; [[-40, 3.35, 5.95], [40, 3.45, 5.85]].forEach(f => { g.beginPath(); g.arc(f[0], -12, 15, f[1], f[2]); g.stroke(); });
-  limb(g, [[-36, -17.5], [28, -17.5]], 5.2, K); limb(g, [[-33, -20.2], [24, -20.2]], 1.6, '#2b3441');
-  g.shadowColor = A; g.shadowBlur = 5; limb(g, [[-33, -14.2], [24, -14.2]], 1, A); g.shadowBlur = 0;
-  limb(g, [[-56, -15], [-56, -20]], 2.8, '#ff4d5e');
-  limb(g, [[40, -12], [33, -32]], 5.4, K); limb(g, [[38.6, -17], [35.6, -26]], 2.4, OR);
-  limb(g, [st(0), st(1)], 5, K); limb(g, [st(.1), st(.36)], 2.6, OR);
-  g.strokeStyle = OR; g.lineWidth = 1.1; g.beginPath(); for (let i = 0; i <= 40; i++) { const t = i / 40, p = st(.04 + t * .9); g.lineTo(p[0] + Math.sin(t * 24) * 1.1 + 3.4, p[1]); } g.stroke();
-  dot(g, st(.2), 3, '#aeb8c3'); dot(g, st(.2), 1.2, '#4b5663');
-  limb(g, [[22, -108], [14, -105.5]], 1.8, '#1e252e'); dot(g, [22.5, -108], 3.6, K); limb(g, [[19, -111], [24, -111]], 2.6, '#1e252e');
-  g.shadowColor = A; g.shadowBlur = 6; limb(g, [[19.5, -112.5], [23.5, -112.5]], 1.2, A); dot(g, [38, -37], 2.4, A); g.shadowBlur = 0;
+  // Perfil lateral de la Segway E2 Plus II: dos ruedas coplanares, deck largo y mástil curvo.
+  const K = '#12171e', OR = '#ff7a1a', RUB = '#080b0f', MET = '#74818d', st = t => [32 - 10 * t, -31 - 77 * t];
+  g.save(); g.globalAlpha = .33; g.fillStyle = '#000'; g.beginPath(); g.ellipse(-1, 2, 70, 5, 0, 0, 6.283); g.fill(); g.restore();
+  if (beam) { const q = g.createLinearGradient(43, 0, 177, 0); q.addColorStop(0, A); q.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = .13 * beam; g.fillStyle = q; g.beginPath(); g.moveTo(43, -37); g.lineTo(177, -12); g.lineTo(177, -60); g.closePath(); g.fill(); g.globalAlpha = 1; }
+  // Ruedas laterales iguales y coplanares; el diámetro se amplía para aproximar visualmente el neumático 8,1".
+  const wr = 16.2, wheel = (x, rear) => {
+    g.save(); g.translate(x, -14);
+    g.fillStyle = RUB; g.beginPath(); g.arc(0, 0, wr, 0, 6.283); g.fill();
+    g.strokeStyle = '#303740'; g.lineWidth = 1.15; g.beginPath(); g.arc(0, 0, 14.2, 0, 6.283); g.stroke();
+    g.strokeStyle = '#74808a'; g.lineWidth = 1.15; g.beginPath(); g.arc(0, 0, 10.5, 0, 6.283); g.stroke();
+    g.strokeStyle = '#29323c'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 7.7, 0, 6.283); g.stroke();
+    g.rotate(ang); g.globalAlpha = Math.max(.24, 1 - blur * .62); g.strokeStyle = '#aab3bb'; g.lineWidth = .8;
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; g.beginPath(); g.moveTo(0, 0); g.lineTo(6 * Math.cos(a), 6 * Math.sin(a)); g.stroke(); }
+    dot(g, [0, 0], 3, '#303a45'); dot(g, [0, 0], 1.35, '#8a949d');
+    g.globalAlpha = .7; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; dot(g, [11.8 * Math.cos(a), 11.8 * Math.sin(a)], .65, '#697580'); }
+    g.restore();
+    // Banda de rodadura y guardabarros de perfil.
+    g.save(); g.globalAlpha = .42; for (let k = 0; k < 6; k++) { const yy = -27 + k * 5; limb(g, [[x - 2.8, yy], [x + 2.8, yy + 1]], .55, '#6c747d'); } g.restore();
+    g.strokeStyle = K; g.lineWidth = 4.2; g.lineCap = 'round'; g.beginPath(); g.arc(x, -14, 19, rear ? 3.76 : 3.43, rear ? 5.84 : 6.05); g.stroke();
+    g.strokeStyle = '#303841'; g.lineWidth = .9; g.beginPath(); g.arc(x, -14, 18, rear ? 3.78 : 3.46, rear ? 5.8 : 6.01); g.stroke();
+  };
+  wheel(-45, true); wheel(45, false);
+  // Guardabarro trasero y luz roja, vistos completamente de lado.
+  blob(g, [[-63, -22], [-62, -29], [-57, -32], [-35, -32], [-29, -28], [-28, -22], [-34, -23], [-38, -26], [-54, -26]], '#171c22');
+  limb(g, [[-62, -25], [-58, -25]], 2.4, '#ff4b59'); limb(g, [[-31, -28], [-30, -25]], 1.8, '#f14652');
+  // Deck de una sola pieza, largo y horizontal, sin foreshortening ni vista frontal.
+  blob(g, [[-56, -17], [-52, -21.5], [-35, -22], [29, -22], [38, -20.5], [40, -17], [37, -14], [-48, -14]], '#11161c');
+  limb(g, [[-47, -20.7], [28, -20.7]], 1.4, '#48515c');
+  limb(g, [[-43, -18.3], [33, -18.3]], 4.1, '#20262d');
+  for (let i = 0; i < 9; i++) limb(g, [[-35 + i * 6.8, -20.2], [-33 + i * 6.8, -18.9]], .65, '#727c86');
+  limb(g, [[-41, -14.7], [31, -14.7]], 1.2, OR);
+  limb(g, [[-8, -14], [-5, -8], [3, -8]], 2.2, '#252c34');
+  // Horquilla/suspensión delantera paralela a la rueda; no se muestra la rueda en perspectiva.
+  limb(g, [[39, -16], [37, -31]], 5.8, K); limb(g, [[49, -16], [45, -31]], 5.8, K);
+  limb(g, [[39, -22], [38, -30]], 2.1, '#aab3ba'); limb(g, [[49, -22], [47, -30]], 2.1, '#aab3ba');
+  limb(g, [[36, -27], [41, -27]], 1.1, '#c4ccd2'); limb(g, [[45, -27], [50, -27]], 1.1, '#c4ccd2');
+  // Tubo frontal curvo y mástil; cable rojo-naranja externo característico.
+  blob(g, [[35, -34], [41, -38], [46, -34], [46, -29], [41, -26], [36, -29]], '#1b2128');
+  limb(g, [[42, -30], [39, -41], [34, -65], [29, -91], [24, -108]], 7.2, K);
+  limb(g, [[39.8, -33], [36.8, -47], [32, -72], [27.5, -96], [24, -108]], 1.25, '#3a424b');
+  g.strokeStyle = OR; g.lineWidth = 1.8; g.lineCap = 'round'; g.beginPath(); g.moveTo(44, -30); g.quadraticCurveTo(51, -48, 45, -61); g.quadraticCurveTo(39, -77, 34, -94); g.stroke();
+  blob(g, [[35, -38], [43, -39.5], [47, -35], [44, -30], [37, -30]], '#242b33');
+  dot(g, [41, -34.5], 2.1, '#929da6'); limb(g, [[46, -35], [46, -31]], 2.2, '#f3a24b');
+  // Faro frontal, display y manubrio horizontal.
+  blob(g, [[19, -111], [21, -116], [27, -116], [30, -111], [28, -107], [21, -107]], '#171c22');
+  g.shadowColor = A; g.shadowBlur = 4; dot(g, [24, -112], 2.1, A); g.shadowBlur = 0;
+  limb(g, [[6, -116], [40, -116]], 4.8, K); limb(g, [[4, -116], [11, -116]], 6.2, '#0a0d11'); limb(g, [[35, -116], [42, -116]], 6.2, '#0a0d11');
+  limb(g, [[5, -114], [9, -114]], .75, '#59636e'); limb(g, [[37, -114], [41, -114]], .75, '#59636e');
+  blob(g, [[21, -119], [27, -119], [28, -116], [21, -116]], '#313a44');
+  // Emblema legible y correcto: “Segway”, en placa alineada con el mástil.
+  g.save(); g.translate(31, -73); g.rotate(1.78);
+  blob(g, [[-10, -3.2], [10, -3.2], [11, -2], [11, 2], [10, 3.2], [-10, 3.2], [-11, 2], [-11, -2]], '#2b333c');
+  g.strokeStyle = '#68737e'; g.lineWidth = .55; g.beginPath(); g.moveTo(-9, 0); g.lineTo(9, 0); g.stroke();
+  g.fillStyle = '#e5e7e8'; g.font = '600 4.2px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Segway', 0, .1); g.restore();
 }
 function roadFrame(ts){
   if (!document.body.classList.contains('road-on') || document.body.dataset.page !== 'trip' || document.hidden) { RD.on = false; return; }
@@ -1632,7 +1735,7 @@ function warmOn(){
     if (T.on) return;
     const a = Math.round(p.coords.accuracy); LF = {lat:p.coords.latitude, lon:p.coords.longitude, t:Date.now()}; refreshAutoTheme(); if (LOC !== 'ok') setLoc('ok');
     $('gps').textContent = a <= 20 ? 'Señal GPS buena (±' + a + ' m). Listo para iniciar.' : (a <= 60 ? 'Señal regular' : 'Señal débil') + ' (±' + a + ' m). ' + (a <= 60 ? 'Espera un momento.' : 'Sal a un lugar abierto.');
-    $('dbg').textContent = 'v39 · en espera · ±' + a + ' m';
+    $('dbg').textContent = 'borrador visual · en espera · ±' + a + ' m';
     mapPos(p.coords.latitude, p.coords.longitude);
   }, e => { if (e.code === 1) setLoc('denied'); $('gps').textContent = e.code === 1 ? 'Ubicación desactivada.' : 'Buscando señal GPS…'; },
   {enableHighAccuracy:true, maximumAge:0, timeout:60000});
