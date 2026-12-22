@@ -515,7 +515,7 @@ label input,label select{border-radius:14px}
 <div id="topbar" aria-hidden="true"><span id="topT"></span></div>
 <main>
   <section class="page" data-p="trip">
-    <div class="brand"><b>RODAR</b><i></i><span class="ver">v52</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <div class="brand"><b>RODAR</b><i></i><span class="ver">v53</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
     <canvas id="road" role="img" aria-label="Escena de la carretera"></canvas>
     <div class="gauge">
     <svg viewBox="0 0 300 300" aria-hidden="true">
@@ -792,9 +792,11 @@ function setPct(v, auto){
 }
 
 function onPos(p){
-  const c0 = p.coords, fl = abUpdate(c0.latitude, c0.longitude, c0.accuracy, p.timestamp), c = {latitude:fl[0], longitude:fl[1], accuracy:c0.accuracy, speed:c0.speed, heading:c0.heading, altitude:c0.altitude, altitudeAccuracy:c0.altitudeAccuracy}; LF = {lat:c.latitude, lon:c.longitude, t:Date.now()}; refreshAutoTheme(); if (LOC !== 'ok') setLoc('ok');
-  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v49 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
-  if (c.accuracy > 60) { $('gps').textContent = 'Señal débil (±' + Math.round(c.accuracy) + ' m). Sal a un lugar abierto.'; return; }
+  const c0 = p.coords, accuracy = c0.accuracy;
+  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v53 · lecturas ' + T.n + ' · ±' + (Number.isFinite(accuracy) ? Math.round(accuracy) : '—') + ' m · GPS ' + (c0.speed == null ? 'sin dato' : (c0.speed * 3.6).toFixed(1) + ' km/h');
+  // A weak/invalid fix must not move the marker or become a route origin.
+  if (!validGpsFix(c0)) { GPS_FIX_READY = false; $('gps').textContent = Number.isFinite(accuracy) && accuracy >= 0 ? 'Señal débil (±' + Math.round(accuracy) + ' m). Espera o sal a un lugar abierto.' : 'Precisión GPS no disponible. Esperando una lectura válida.'; if (NAV.on) navStatus('Esperando una ubicación GPS más precisa', 'warn', 6000); return; }
+  GPS_FIX_READY = true; const fl = abUpdate(c0.latitude, c0.longitude, accuracy, p.timestamp), c = {latitude:fl[0], longitude:fl[1], accuracy, speed:c0.speed, heading:c0.heading, altitude:c0.altitude, altitudeAccuracy:c0.altitudeAccuracy}; LF = {lat:c.latitude, lon:c.longitude, t:Date.now()}; refreshAutoTheme(); if (LOC !== 'ok') setLoc('ok');
   const prev = T.last, dt = prev ? (p.timestamp - prev.t) / 1000 : 0;
   if (prev && dt < 0.8 && c.speed == null) return;
   $('gps').textContent = 'GPS activo (±' + Math.round(c.accuracy) + ' m)';
@@ -921,7 +923,8 @@ function nowPlaying(rangeKm, avg, kmh){
 }
 $('watch').checked = !!S.watch;
 $('watch').onchange = e => { S.watch = e.target.checked; save(); if (T.on) { S.watch ? watchOn() : watchOff(); } };
-let LF = null, NVL = null;
+let LF = null, NVL = null, GPS_FIX_READY = false;
+function validGpsFix(c){ return !!c && Number.isFinite(c.latitude) && Math.abs(c.latitude) <= 90 && Number.isFinite(c.longitude) && Math.abs(c.longitude) <= 180 && Number.isFinite(c.accuracy) && c.accuracy >= 0 && c.accuracy <= 60; }
 let MAP = null, MK = null, TR = null, RL = null, MAPINIT = false;
 function themeMeta(){ const light = document.documentElement.dataset.theme === 'light'; const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = light ? '#f3f0ea' : '#0e1013'; const sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (sb) sb.content = light ? 'default' : 'black'; }
 // Existing saved preferences survive, but the first v39 launch starts in the requested automatic mode.
@@ -1360,8 +1363,11 @@ async function getRoute(a,b){
   return best.route;
 }
 function getStart(){
-  if (LF && Date.now() - LF.t < 20000) return Promise.resolve([LF.lon, LF.lat]);
-  return new Promise((ok, no) => navigator.geolocation.getCurrentPosition(p => ok([p.coords.longitude, p.coords.latitude]), no, {enableHighAccuracy:true, timeout:10000, maximumAge:5000}));
+  if (GPS_FIX_READY && LF && Date.now() - LF.t < 20000) return Promise.resolve([LF.lon, LF.lat]);
+  return new Promise((ok, no) => navigator.geolocation.getCurrentPosition(p => {
+    if (!validGpsFix(p.coords)) { GPS_FIX_READY = false; const e = new Error('GPS impreciso'); e.code = 'GPS_WEAK'; no(e); return; }
+    LF = {lat:p.coords.latitude, lon:p.coords.longitude, t:Date.now()}; GPS_FIX_READY = true; ok([LF.lon, LF.lat]);
+  }, no, {enableHighAccuracy:true, timeout:10000, maximumAge:5000}));
 }
 function navDiag(){ try {
   let t = 'ruta: ' + (NAV.r ? NAV.r.pts.length + ' puntos' : 'ninguna') + ' · mapa: ' + (GLM ? 'GL' : MAP ? 'Leaflet' : 'sin mapa');
@@ -1451,7 +1457,7 @@ function navPreview(){
 async function navChoose(d){
   $('nres').textContent = ''; $('navmsg').textContent = 'Calculando ruta…';
   try { const a = await getStart(), r = await getRoute(a, [d.lon, d.lat]); NAV.pre = {dest:d, r}; $('navmsg').textContent = ''; navPreview(); }
-  catch(e) { $('navmsg').textContent = 'No pude calcular la ruta. Revisa la conexión y el GPS, y vuelve a intentar.'; }
+  catch(e) { $('navmsg').textContent = e && e.code === 'GPS_WEAK' ? 'Ubicación imprecisa. Espera una mejor señal GPS y vuelve a intentar.' : 'No pude calcular la ruta. Revisa la conexión y el GPS, y vuelve a intentar.'; }
 }
 let qT = 0;
 $('q').oninput = e => { clearTimeout(qT); const v = e.target.value.trim(); NAV.pre = null; navPreview(); if (v.length < 3) { navHome(); return; }
@@ -1491,7 +1497,7 @@ document.querySelectorAll('.onb-opts button').forEach(b => b.onclick = () => { S
 $('onbLoc').onclick = () => {
   const m = $('onbLocMsg'); m.className = 'onb-msg'; m.textContent = 'Esperando tu respuesta…';
   if (!('geolocation' in navigator)) { m.textContent = 'Este navegador no tiene GPS.'; return; }
-  navigator.geolocation.getCurrentPosition(p => { LF = {lat:p.coords.latitude, lon:p.coords.longitude, t:Date.now()}; setLoc('ok'); m.className = 'onb-msg onb-ok'; m.textContent = 'Listo: ya tengo tu ubicación (±' + Math.round(p.coords.accuracy) + ' m).'; warmOn(); },
+  navigator.geolocation.getCurrentPosition(p => { if (!validGpsFix(p.coords)) { GPS_FIX_READY = false; m.className = 'onb-msg onb-bad'; m.textContent = 'La ubicación aún es imprecisa. Espera una mejor señal o sal a un lugar abierto.'; warmOn(); return; } LF = {lat:p.coords.latitude, lon:p.coords.longitude, t:Date.now()}; GPS_FIX_READY = true; setLoc('ok'); m.className = 'onb-msg onb-ok'; m.textContent = 'Listo: ya tengo tu ubicación (±' + Math.round(p.coords.accuracy) + ' m).'; warmOn(); },
     e => { if (e.code === 1) setLoc('denied'); m.className = 'onb-msg onb-bad'; m.textContent = e.code === 1 ? 'La ubicación está desactivada. En el iPhone: Ajustes → Privacidad y seguridad → Localización → Safari (sitios web) → "Mientras se usa". Luego vuelve y toca de nuevo.' : 'No pude obtener la señal ahora. Prueba al aire libre.'; },
     {enableHighAccuracy:true, timeout:12000});
 };
@@ -1969,9 +1975,12 @@ function warmOn(){
   if (T.on || WARM != null || !('geolocation' in navigator)) return;
   WARM = navigator.geolocation.watchPosition(p => {
     if (T.on) return;
-    const a = Math.round(p.coords.accuracy); LF = {lat:p.coords.latitude, lon:p.coords.longitude, t:Date.now()}; refreshAutoTheme(); if (LOC !== 'ok') setLoc('ok');
-    $('gps').textContent = a <= 20 ? 'Señal GPS buena (±' + a + ' m). Listo para iniciar.' : (a <= 60 ? 'Señal regular' : 'Señal débil') + ' (±' + a + ' m). ' + (a <= 60 ? 'Espera un momento.' : 'Sal a un lugar abierto.');
-    $('dbg').textContent = 'v49 · en espera · ±' + a + ' m';
+    const accuracy = p.coords.accuracy, a = Number.isFinite(accuracy) && accuracy >= 0 ? Math.round(accuracy) : null;
+    $('dbg').textContent = 'v53 · en espera · ±' + (a == null ? '—' : a) + ' m';
+    // Do not replace the last good location or move the map on a poor fix.
+    if (!validGpsFix(p.coords)) { GPS_FIX_READY = false; $('gps').textContent = a == null ? 'Precisión GPS no disponible. Esperando una lectura válida.' : 'Señal débil (±' + a + ' m). Espera o sal a un lugar abierto.'; return; }
+    LF = {lat:p.coords.latitude, lon:p.coords.longitude, t:Date.now()}; GPS_FIX_READY = true; refreshAutoTheme(); if (LOC !== 'ok') setLoc('ok');
+    $('gps').textContent = a <= 20 ? 'Señal GPS buena (±' + a + ' m). Listo para iniciar.' : 'Señal regular (±' + a + ' m). Espera un momento.';
     mapPos(p.coords.latitude, p.coords.longitude);
   }, e => { if (e.code === 1) setLoc('denied'); $('gps').textContent = e.code === 1 ? 'Ubicación desactivada.' : 'Buscando señal GPS…'; },
   {enableHighAccuracy:true, maximumAge:0, timeout:60000});
