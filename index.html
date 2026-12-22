@@ -101,7 +101,7 @@ label input[type=checkbox]:checked{background:var(--accent)}label input[type=che
 .sheet-h{display:flex;justify-content:space-between;align-items:center}.sheet-h h2{margin:0;font:600 1.5rem var(--cond);letter-spacing:.04em;text-transform:uppercase}.sheet-h button{padding:9px 16px}
 #q{width:100%;margin-top:8px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:1rem}
 .rl button{display:block;width:100%;text-align:left;margin:6px 0}#rprev{margin-top:12px}#rprev .sub{margin:6px 0 12px}
-/* v36 — acciones de Ajustes: limpias, sin botón enmarcado dentro de la tarjeta */
+/* v37 — acciones de Ajustes: limpias, sin botón enmarcado dentro de la tarjeta */
 .grp label button#vtest,
 .grp label button#theme,
 .grp label button#onbAgain{
@@ -293,6 +293,25 @@ summary{list-style:none;display:flex;align-items:center;justify-content:space-be
 summary::after{content:"›";font-size:1.4rem;color:var(--mut);transform:rotate(90deg);transition:transform .2s}details[open]>summary::after{transform:rotate(-90deg)}
 details.more .note{margin:10px 0 0}
 .mapwrap #prof .sub{display:none}.riding .mapwrap #prof .sub{display:block}
+
+/* v37: transiciones más ágiles y discretas, sin cambiar la navegación */
+#lens { transition: transform .32s cubic-bezier(.22,.8,.25,1); }
+#tabbar button svg { transition: transform .22s cubic-bezier(.2,.8,.2,1); }
+#tabbar button span { transition: opacity .22s ease, max-height .22s ease; }
+.page:not([data-p="map"]) { animation-duration:.24s; }
+.sheet:not([hidden]) { animation-duration:.27s; }
+.push:not([hidden]) { animation-duration:.27s; }
+.onb-track { transition-duration:.34s; }
+#toast { transition-duration:.2s; }
+#splash { animation:spOut .38s ease .85s forwards; }
+.sp-arc { animation-duration:.7s; }
+.sp-needle { animation-duration:.8s; }
+#splash b { animation-duration:.5s; animation-delay:.25s; }
+@media (prefers-reduced-motion:reduce) {
+  #splash { display:none; }
+  *, *::before, *::after { animation:none!important; transition:none!important; }
+}
+
 </style>
 </head>
 <body data-page="trip">
@@ -301,7 +320,7 @@ details.more .note{margin:10px 0 0}
 <div id="topbar" aria-hidden="true"><span id="topT"></span></div>
 <main>
   <section class="page" data-p="trip">
-    <div class="brand"><b>RODAR</b><i></i><span class="ver">v36</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <div class="brand"><b>RODAR</b><i></i><span class="ver">v37</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
     <canvas id="road" role="img" aria-label="Escena de la carretera"></canvas>
     <div class="gauge">
     <svg viewBox="0 0 300 300" aria-hidden="true">
@@ -388,7 +407,7 @@ details.more .note{margin:10px 0 0}
     <h3 class="gh">Ayuda</h3><label>Guía de inicio<button id="onbAgain" type="button">Ver</button></label>
     <p id="dbg3" class="note"></p>
     <p id="dbg2" class="note"></p>
-    <p id="dbg" class="cap">v36 · sin lecturas todavía</p>
+    <p id="dbg" class="cap">v37 · sin lecturas todavía</p>
   </section>
 </main>
 <nav id="tabbar" aria-label="Secciones"><i id="lens"></i><button type="button" data-p="trip" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1"/></svg><span>Viaje</span></button><button type="button" data-p="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1112 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Mapa</span></button><button type="button" data-p="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>Historial</span></button><button type="button" data-p="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Ajustes</span></button></nav>
@@ -548,7 +567,7 @@ function setPct(v, auto){
 
 function onPos(p){
   const c0 = p.coords, fl = abUpdate(c0.latitude, c0.longitude, c0.accuracy, p.timestamp), c = {latitude:fl[0], longitude:fl[1], accuracy:c0.accuracy, speed:c0.speed, heading:c0.heading, altitude:c0.altitude, altitudeAccuracy:c0.altitudeAccuracy}; LF = {lat:c.latitude, lon:c.longitude, t:Date.now()}; if (LOC !== 'ok') setLoc('ok');
-  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v36 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
+  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v37 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
   if (c.accuracy > 60) { $('gps').textContent = 'Señal débil (±' + Math.round(c.accuracy) + ' m). Sal a un lugar abierto.'; return; }
   const prev = T.last, dt = prev ? (p.timestamp - prev.t) / 1000 : 0;
   if (prev && dt < 0.8 && c.speed == null) return;
@@ -1525,7 +1544,7 @@ function actOpen(o){ $('actions').hidden = !o; }
 $('moreBtn').onclick = () => actOpen(true); $('actX').onclick = () => actOpen(false);
 $('actions').onclick = e => { if (e.target === $('actions')) actOpen(false); };
 $('reset').addEventListener('click', () => actOpen(false)); $('shareLoc').addEventListener('click', () => actOpen(false));
-setTimeout(() => { const s = $('splash'); if (s) s.remove(); }, 2300);
+setTimeout(() => { const s = $('splash'); if (s) s.remove(); }, 1450);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && T.on) { startWatch(); try { navigator.wakeLock.request('screen').then(l => { T.lock = l; }).catch(() => {}); } catch(e) {} } });
 let WARM = null;
 function warmOn(){
@@ -1534,7 +1553,7 @@ function warmOn(){
     if (T.on) return;
     const a = Math.round(p.coords.accuracy); LF = {lat:p.coords.latitude, lon:p.coords.longitude, t:Date.now()}; if (LOC !== 'ok') setLoc('ok');
     $('gps').textContent = a <= 20 ? 'Señal GPS buena (±' + a + ' m). Listo para iniciar.' : (a <= 60 ? 'Señal regular' : 'Señal débil') + ' (±' + a + ' m). ' + (a <= 60 ? 'Espera un momento.' : 'Sal a un lugar abierto.');
-    $('dbg').textContent = 'v36 · en espera · ±' + a + ' m';
+    $('dbg').textContent = 'v37 · en espera · ±' + a + ' m';
     mapPos(p.coords.latitude, p.coords.longitude);
   }, e => { if (e.code === 1) setLoc('denied'); $('gps').textContent = e.code === 1 ? 'Ubicación desactivada.' : 'Buscando señal GPS…'; },
   {enableHighAccuracy:true, maximumAge:0, timeout:60000});
