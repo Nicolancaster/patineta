@@ -101,6 +101,25 @@ label input[type=checkbox]:checked{background:var(--accent)}label input[type=che
 .sheet-h{display:flex;justify-content:space-between;align-items:center}.sheet-h h2{margin:0;font:600 1.5rem var(--cond);letter-spacing:.04em;text-transform:uppercase}.sheet-h button{padding:9px 16px}
 #q{width:100%;margin-top:8px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:1rem}
 .rl button{display:block;width:100%;text-align:left;margin:6px 0}#rprev{margin-top:12px}#rprev .sub{margin:6px 0 12px}
+/* v36 — acciones de Ajustes: limpias, sin botón enmarcado dentro de la tarjeta */
+.grp label button#vtest,
+.grp label button#theme,
+.grp label button#onbAgain{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  flex:none;min-width:96px;min-height:44px;padding:8px 10px;
+  border:1px solid transparent;border-radius:10px;background:transparent;
+  box-shadow:none;color:var(--accent);font-size:.9rem;font-weight:600;
+  letter-spacing:.01em;white-space:nowrap;
+}
+.grp label button#vtest::before{content:"▶";font-size:.68em}
+.grp label button#theme::before{content:"◐";font-size:1.1em}
+.grp label button#onbAgain::before{content:"?";display:inline-grid;place-items:center;width:17px;height:17px;border:1.5px solid currentColor;border-radius:50%;font-size:.72em;line-height:1}
+.grp label button#vtest:active,
+.grp label button#theme:active,
+.grp label button#onbAgain:active{background:rgba(255,122,26,.12);transform:scale(.98)}
+:root[data-theme="light"] .grp label button#vtest:active,
+:root[data-theme="light"] .grp label button#theme:active,
+:root[data-theme="light"] .grp label button#onbAgain:active{background:rgba(184,74,5,.1)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .me{width:28px;height:28px;position:relative}.maplibregl-marker.me{position:absolute}
 .me::before{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:50%;background:rgba(255,122,26,.28);animation:pulse 2s ease-out infinite}
@@ -282,7 +301,7 @@ details.more .note{margin:10px 0 0}
 <div id="topbar" aria-hidden="true"><span id="topT"></span></div>
 <main>
   <section class="page" data-p="trip">
-    <div class="brand"><b>RODAR</b><i></i><span class="ver">v35</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <div class="brand"><b>RODAR</b><i></i><span class="ver">v36</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
     <canvas id="road" role="img" aria-label="Escena de la carretera"></canvas>
     <div class="gauge">
     <svg viewBox="0 0 300 300" aria-hidden="true">
@@ -369,7 +388,7 @@ details.more .note{margin:10px 0 0}
     <h3 class="gh">Ayuda</h3><label>Guía de inicio<button id="onbAgain" type="button">Ver</button></label>
     <p id="dbg3" class="note"></p>
     <p id="dbg2" class="note"></p>
-    <p id="dbg" class="cap">v35 · sin lecturas todavía</p>
+    <p id="dbg" class="cap">v36 · sin lecturas todavía</p>
   </section>
 </main>
 <nav id="tabbar" aria-label="Secciones"><i id="lens"></i><button type="button" data-p="trip" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1"/></svg><span>Viaje</span></button><button type="button" data-p="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1112 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Mapa</span></button><button type="button" data-p="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>Historial</span></button><button type="button" data-p="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Ajustes</span></button></nav>
@@ -529,7 +548,7 @@ function setPct(v, auto){
 
 function onPos(p){
   const c0 = p.coords, fl = abUpdate(c0.latitude, c0.longitude, c0.accuracy, p.timestamp), c = {latitude:fl[0], longitude:fl[1], accuracy:c0.accuracy, speed:c0.speed, heading:c0.heading, altitude:c0.altitude, altitudeAccuracy:c0.altitudeAccuracy}; LF = {lat:c.latitude, lon:c.longitude, t:Date.now()}; if (LOC !== 'ok') setLoc('ok');
-  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v35 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
+  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v36 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
   if (c.accuracy > 60) { $('gps').textContent = 'Señal débil (±' + Math.round(c.accuracy) + ' m). Sal a un lugar abierto.'; return; }
   const prev = T.last, dt = prev ? (p.timestamp - prev.t) / 1000 : 0;
   if (prev && dt < 0.8 && c.speed == null) return;
@@ -1515,7 +1534,7 @@ function warmOn(){
     if (T.on) return;
     const a = Math.round(p.coords.accuracy); LF = {lat:p.coords.latitude, lon:p.coords.longitude, t:Date.now()}; if (LOC !== 'ok') setLoc('ok');
     $('gps').textContent = a <= 20 ? 'Señal GPS buena (±' + a + ' m). Listo para iniciar.' : (a <= 60 ? 'Señal regular' : 'Señal débil') + ' (±' + a + ' m). ' + (a <= 60 ? 'Espera un momento.' : 'Sal a un lugar abierto.');
-    $('dbg').textContent = 'v35 · en espera · ±' + a + ' m';
+    $('dbg').textContent = 'v36 · en espera · ±' + a + ' m';
     mapPos(p.coords.latitude, p.coords.longitude);
   }, e => { if (e.code === 1) setLoc('denied'); $('gps').textContent = e.code === 1 ? 'Ubicación desactivada.' : 'Buscando señal GPS…'; },
   {enableHighAccuracy:true, maximumAge:0, timeout:60000});
