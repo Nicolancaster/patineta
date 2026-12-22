@@ -515,7 +515,7 @@ label input,label select{border-radius:14px}
 <div id="topbar" aria-hidden="true"><span id="topT"></span></div>
 <main>
   <section class="page" data-p="trip">
-    <div class="brand"><b>RODAR</b><i></i><span class="ver">v51</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <div class="brand"><b>RODAR</b><i></i><span class="ver">v52</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
     <canvas id="road" role="img" aria-label="Escena de la carretera"></canvas>
     <div class="gauge">
     <svg viewBox="0 0 300 300" aria-hidden="true">
@@ -1676,7 +1676,7 @@ function cicConvert(j){
 async function cicCache(put){ try { const c = await caches.open('rodar-data'), key = '/_data/ciclorrutas.json'; if (put) { await c.put(key, new Response(JSON.stringify(put), {headers:{'Content-Type':'application/json'}})); return; } const r = await c.match(key); return r ? await r.json() : null; } catch(e) { return null; } }
 function cicData(){ try { const s = GLM && GLM.getSource('cic'); if (s && CIC.fc) s.setData(CIC.fc); } catch(e) {} }
 function cicVis(){ CIC.on = S.cic !== false; try { ['cic-p', 'cic-l', 'cic-s'].forEach(id => { if (GLM && GLM.getLayer(id)) GLM.setLayoutProperty(id, 'visibility', CIC.on ? 'visible' : 'none'); }); } catch(e) {} $('cicBtn').classList.toggle('on', CIC.on); updateMapSummary(); }
-function updateMapSummary(){const active=S.parks!==false;const el=$('mapSummary'),meta=document.querySelector('.mapmeta');if(!el||!meta)return;meta.hidden=!active;el.textContent='5 puntos · 2 cargan patineta';}
+function updateMapSummary(){const active=S.parks!==false;const el=$('mapSummary'),meta=document.querySelector('.mapmeta');if(!el||!meta)return;meta.hidden=false;el.textContent=active?'5 puntos · 2 cargan patineta':'Bicis y carga ocultos';}
 function mapInfo(open){const panel=$('mapLegend'),btn=$('mapInfoBtn');if(!panel||!btn)return;panel.hidden=!open;btn.setAttribute('aria-expanded',String(!!open));}
 $('mapInfoBtn').onclick=()=>mapInfo($('mapLegend').hidden);$('mapInfoClose').onclick=()=>mapInfo(false);
 
