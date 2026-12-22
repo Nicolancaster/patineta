@@ -506,7 +506,7 @@ label input,label select{border-radius:14px}
 <div id="topbar" aria-hidden="true"><span id="topT"></span></div>
 <main>
   <section class="page" data-p="trip">
-    <div class="brand"><b>RODAR</b><i></i><span class="ver">v49</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <div class="brand"><b>RODAR</b><i></i><span class="ver">v50</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
     <canvas id="road" role="img" aria-label="Escena de la carretera"></canvas>
     <div class="gauge">
     <svg viewBox="0 0 300 300" aria-hidden="true">
@@ -658,13 +658,13 @@ function addParkMarkers(){
  setParkVisibility();
 }
 $('parkBtn').onclick=()=>{S.parks=S.parks===false;save();setParkVisibility();};
-$('parkBtn').classList.toggle('on',S.parks!==false);$('parkLeg').hidden=S.parks===false;
 const CIC = {on:true, fc:null, t:0, asked:false};
 const SV = {v:0, to:0, raf:0};
 function spdTo(x){ SV.to = x; if (!SV.raf) SV.raf = requestAnimationFrame(spdTick); }
 function spdTick(){ SV.raf = 0; const d = SV.to - SV.v; SV.v = Math.abs(d) < .05 ? SV.to : SV.v + d * .22; $('spd').textContent = nf(SV.v, 1); if (SV.v !== SV.to) SV.raf = requestAnimationFrame(spdTick); }
 const S = {cap:187.2, res:5, base:7.1, voice:true, map:true, kmEvery:1, voiceName:'', rate:0.95};
 try { Object.assign(S, JSON.parse(localStorage.getItem('mp-settings') || '{}')); } catch(e) {}
+$('parkBtn').classList.toggle('on',S.parks!==false);$('parkLeg').hidden=S.parks===false;
 if (S.safeRoute == null) S.safeRoute = true;
 if (!S.baseV) { if (S.base === 8) S.base = 7.1; S.baseV = 1; }
 if (!S.vv) { if (S.kmEvery === 5) S.kmEvery = 1; S.vv = 1; }
