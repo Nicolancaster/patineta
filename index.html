@@ -593,11 +593,11 @@ label input,label select{border-radius:14px}
     <h3 class="gh">Navegación</h3><label>Intentar incorporar ciclorrutas (Medellín)<input id="safeRoute" type="checkbox" checked style="width:auto"></label><p class="note">Requiere clave de OpenRouteService y datos ciclistas cargados de Medellín. Rodar intenta pasar por un tramo mapeado y comprueba que la ruta lo siga; puede añadir distancia. Si no encuentra conexión viable, conserva la ruta normal para bicicleta. Los datos pueden estar incompletos y no garantizan seguridad.</p><label>Clave de OpenRouteService<input id="orsKey" type="password" autocomplete="off" style="width:150px"></label>
     <p class="note">Sirve para buscar destinos y calcular rutas más rápido. Se guarda solo en este celular. Sin clave, la app usa servidores de respaldo, más lentos. Se obtiene gratis en openrouteservice.org.</p>
     <h3 class="gh">Viaje</h3><label>Pausar si estás detenido (min, 0 = nunca)<input id="autoP" type="number" inputmode="numeric" min="0" style="width:90px"></label>
-    <h3 class="gh">Mapa</h3><label>Estilo del mapa<select id="mapStyle" style="width:150px"><option value="rodar">Rodar (grafito y naranja)</option><option value="dark">CARTO oscuro 3D</option><option value="sat">Satélite</option><option value="light">Claro 3D</option></select></label><label>Vista inclinada al rodar<input id="map3d" type="checkbox" checked style="width:auto"></label>
+    <h3 class="gh">Mapa</h3><label>Estilo del mapa<select id="mapStyle" style="width:150px"><option value="rodar">Rodar (grafito y naranja)</option><option value="dark">CARTO oscuro 3D</option><option value="sat">Satélite Esri</option><option value="orto">Ortofoto Medellín (prueba)</option><option value="light">Claro 3D</option></select></label><label>Vista inclinada al rodar<input id="map3d" type="checkbox" checked style="width:auto"></label>
     <h3 class="gh">Pantalla</h3><label>Vista de carretera al iniciar<input id="roadOn" type="checkbox" checked style="width:auto"></label><label>Mostrar mapa<input id="mapOn" type="checkbox" checked style="width:auto"></label><label>Vibración háptica<input id="hapOn" type="checkbox" checked style="width:auto"></label><label>Tema<select id="themeMode"><option value="auto">Automático (día y noche)</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></label><p id="themeInfo" class="note">Automático: cambia con el ciclo del día; si no hay ubicación, usa un horario local de respaldo.</p>
     <p class="note">El consumo inicial es solo un punto de partida: a medida que ruedas, Rodar lo cambia por tu consumo real de los últimos 3 km. Ajusta el % en las paradas, no en marcha.</p>
     <p id="consumptionQuality" class="note" aria-live="polite"></p>
-    <p class="note">Privacidad: tu ubicación se procesa solo en este celular. La app no tiene cuentas ni cookies y no envía tu ubicación ni tus viajes a ningún servidor propio. Si usas la navegación, tu punto de partida, el destino y lo que escribas en el buscador se envían a OpenRouteService para calcular la ruta (y, si falla, a servidores de respaldo como FOSSGIS o Photon). Si el mapa está activado, tu celular descarga la librería del mapa (jsDelivr o cdnjs) y los mosaicos del mapa (CARTO y OpenStreetMap, o Esri si eliges satélite), y esos servicios pueden ver tu dirección IP y la zona que consultas; desactiva el mapa en Ajustes para evitarlo. Solo guarda tus ajustes y viajes en este navegador, y puedes borrarlos en Historial.</p>
+    <p class="note">Privacidad: tu ubicación se procesa solo en este celular. La app no tiene cuentas ni cookies y no envía tu ubicación ni tus viajes a ningún servidor propio. Si usas la navegación, tu punto de partida, el destino y lo que escribas en el buscador se envían a OpenRouteService para calcular la ruta (y, si falla, a servidores de respaldo como FOSSGIS o Photon). Si el mapa está activado, tu celular descarga la librería del mapa (jsDelivr o cdnjs) y los mosaicos del mapa (CARTO y OpenStreetMap, Esri o la Alcaldía de Medellín según el estilo elegido), y esos servicios pueden ver tu dirección IP y la zona que consultas; desactiva el mapa en Ajustes para evitarlo. Solo guarda tus ajustes y viajes en este navegador, y puedes borrarlos en Historial.</p>
     <p class="note">La autonomía y la potencia son estimaciones y no reemplazan el indicador de batería de la patineta.</p>
   
     <h3 class="gh">Ayuda</h3><label>Guía de inicio<button id="onbAgain" type="button">Ver</button></label>
@@ -1134,7 +1134,13 @@ function initLeaflet(){
 let TL = null;
 function setTiles(){ try {
   if (!MAP) return; const dark = document.documentElement.dataset.theme !== 'light'; if (TL) MAP.removeLayer(TL);
-  TL = L.tileLayer('https://{s}.basemaps.cartocdn.com/' + (dark ? 'dark_all' : 'light_all') + '/{z}/{x}/{y}{r}.png', {subdomains:'abcd', maxZoom:20, attribution:'© OpenStreetMap © CARTO'}).addTo(MAP); TL.bringToBack();
+  const st = S.mapStyle || 'rodar';
+  if (st === 'sat' || st === 'orto') {
+    const isOrto = st === 'orto', url = isOrto ? 'https://www.medellin.gov.co/servidormapas/rest/services/ServiciosCiudad/IMAGEN_WEBM_2024/MapServer/tile/{z}/{y}/{x}' : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+    TL = L.tileLayer(url, {maxZoom:isOrto ? 22 : 19, maxNativeZoom:isOrto ? 22 : 19, attribution:isOrto ? '© Alcaldía de Medellín' : 'Tiles © Esri — Maxar, Earthstar Geographics'}).addTo(MAP);
+  } else {
+    TL = L.tileLayer('https://{s}.basemaps.cartocdn.com/' + (dark ? 'dark_all' : 'light_all') + '/{z}/{x}/{y}{r}.png', {subdomains:'abcd', maxZoom:20, attribution:'© OpenStreetMap © CARTO'}).addTo(MAP);
+  } TL.bringToBack();
 } catch(e) {} }
 function mapPos(lat, lon, hd){ try {
   if (GLM) { glFix(lat, lon, hd); return; }
@@ -1153,6 +1159,7 @@ const refCoords = () => RT[T.dir] ? RT[T.dir].pts.map(q => [q[1], q[0]]) : [];
 function glStyle(){
   const st = S.mapStyle || 'rodar';
   if (st === 'sat') return {version:8, sources:{sat:{type:'raster', tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize:256, maxzoom:19, attribution:'Tiles © Esri — Maxar, Earthstar Geographics'}}, layers:[{id:'sat', type:'raster', source:'sat'}]};
+  if (st === 'orto') return {version:8, sources:{orto:{type:'raster', tiles:['https://www.medellin.gov.co/servidormapas/rest/services/ServiciosCiudad/IMAGEN_WEBM_2024/MapServer/tile/{z}/{y}/{x}'], tileSize:256, maxzoom:22, attribution:'© Alcaldía de Medellín'}}, layers:[{id:'orto', type:'raster', source:'orto'}]};
   return 'https://basemaps.cartocdn.com/gl/' + (st === 'light' ? 'positron' : 'dark-matter') + '-gl-style/style.json';
 }
 function glBrand(){ try {
