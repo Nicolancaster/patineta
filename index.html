@@ -500,7 +500,7 @@ label input,label select{border-radius:14px}
 <div id="topbar" aria-hidden="true"><span id="topT"></span></div>
 <main>
   <section class="page" data-p="trip">
-    <div class="brand"><b>RODAR</b><i></i><span class="ver">v47</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <div class="brand"><b>RODAR</b><i></i><span class="ver">v48</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
     <canvas id="road" role="img" aria-label="Escena de la carretera"></canvas>
     <div class="gauge">
     <svg viewBox="0 0 300 300" aria-hidden="true">
@@ -575,7 +575,7 @@ label input,label select{border-radius:14px}
     <p id="vq" class="note"></p>
     <label>Velocidad de la voz<input id="rate" type="range" min="0.7" max="1.2" step="0.05" style="width:140px"></label>
     <label>Probar la voz<button id="vtest" type="button">Escuchar</button></label>
-    <h3 class="gh">Navegación</h3><label>Priorizar ciclorrutas al calcular<input id="safeRoute" type="checkbox" checked style="width:auto"></label><p class="note">Requiere clave de OpenRouteService y datos de ciclorrutas cargados para comparar alternativas de bicicleta con infraestructura mapeada en Medellín. Puede añadir distancia. Si faltan alternativas o datos, usa ruta normal para bici; no garantiza seguridad ni que todos los tramos estén mapeados.</p><label>Clave de OpenRouteService<input id="orsKey" type="password" autocomplete="off" style="width:150px"></label>
+    <h3 class="gh">Navegación</h3><label>Intentar incorporar ciclorrutas (Medellín)<input id="safeRoute" type="checkbox" checked style="width:auto"></label><p class="note">Requiere clave de OpenRouteService y datos ciclistas cargados de Medellín. Rodar intenta pasar por un tramo mapeado y comprueba que la ruta lo siga; puede añadir distancia. Si no encuentra conexión viable, conserva la ruta normal para bicicleta. Los datos pueden estar incompletos y no garantizan seguridad.</p><label>Clave de OpenRouteService<input id="orsKey" type="password" autocomplete="off" style="width:150px"></label>
     <p class="note">Sirve para buscar destinos y calcular rutas más rápido. Se guarda solo en este celular. Sin clave, la app usa servidores de respaldo, más lentos. Se obtiene gratis en openrouteservice.org.</p>
     <h3 class="gh">Viaje</h3><label>Pausar si estás detenido (min, 0 = nunca)<input id="autoP" type="number" inputmode="numeric" min="0" style="width:90px"></label>
     <h3 class="gh">Mapa</h3><label>Estilo del mapa<select id="mapStyle" style="width:150px"><option value="rodar">Rodar (grafito y naranja)</option><option value="dark">CARTO oscuro 3D</option><option value="sat">Satélite</option><option value="light">Claro 3D</option></select></label><label>Vista inclinada al rodar<input id="map3d" type="checkbox" checked style="width:auto"></label>
@@ -588,7 +588,7 @@ label input,label select{border-radius:14px}
     <h3 class="gh">Ayuda</h3><label>Guía de inicio<button id="onbAgain" type="button">Ver</button></label>
     <p id="dbg3" class="note"></p>
     <p id="dbg2" class="note"></p>
-    <p id="dbg" class="cap">v47 · sin lecturas todavía</p>
+    <p id="dbg" class="cap">v48 · sin lecturas todavía</p>
   </section>
 </main>
 <nav id="tabbar" aria-label="Secciones"><i id="lens"></i><button type="button" data-p="trip" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1"/></svg><span>Viaje</span></button><button type="button" data-p="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1112 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Mapa</span></button><button type="button" data-p="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>Historial</span></button><button type="button" data-p="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Ajustes</span></button></nav>
@@ -761,7 +761,7 @@ function setPct(v, auto){
 
 function onPos(p){
   const c0 = p.coords, fl = abUpdate(c0.latitude, c0.longitude, c0.accuracy, p.timestamp), c = {latitude:fl[0], longitude:fl[1], accuracy:c0.accuracy, speed:c0.speed, heading:c0.heading, altitude:c0.altitude, altitudeAccuracy:c0.altitudeAccuracy}; LF = {lat:c.latitude, lon:c.longitude, t:Date.now()}; refreshAutoTheme(); if (LOC !== 'ok') setLoc('ok');
-  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v47 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
+  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v48 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
   if (c.accuracy > 60) { $('gps').textContent = 'Señal débil (±' + Math.round(c.accuracy) + ' m). Sal a un lugar abierto.'; return; }
   const prev = T.last, dt = prev ? (p.timestamp - prev.t) / 1000 : 0;
   if (prev && dt < 0.8 && c.speed == null) return;
@@ -1235,9 +1235,9 @@ async function geocode(q){
   return (j.features || []).map(x => { const p = x.properties; return {label:[p.name, p.street, p.district || p.city].filter(Boolean).join(', '), lon:x.geometry.coordinates[0], lat:x.geometry.coordinates[1]}; });
 }
 function normORS(j, f=j.features[0]){
-  const s = f.properties.segments[0], A = {0:-90, 1:90, 2:-135, 3:135, 4:-45, 5:45, 6:0, 7:0, 8:0, 9:180, 10:0, 11:0, 12:-30, 13:30};
-  return {pts:f.geometry.coordinates.map(p => p.length > 2 ? [p[0], p[1], p[2]] : [p[0], p[1]]), dist:f.properties.summary.distance, dur:f.properties.summary.duration,
-    steps:s.steps.map(t => ({idx:t.way_points[0], ang:A[t.type] || 0, goal:t.type === 10, text:t.instruction}))};
+  const segs=f.properties.segments||[], A={0:-90,1:90,2:-135,3:135,4:-45,5:45,6:0,7:0,8:0,9:180,10:0,11:0,12:-30,13:30};
+  const steps=[];segs.forEach(s=>(s.steps||[]).forEach(t=>steps.push({idx:t.way_points[0],ang:A[t.type]||0,goal:t.type===10,text:t.instruction})));
+  return {pts:f.geometry.coordinates.map(p=>p.length>2?[p[0],p[1],p[2]]:[p[0],p[1]]),dist:f.properties.summary.distance,dur:f.properties.summary.duration,steps,orsWaypoints:f.properties.way_points||[]};
 }
 function normOSRM(j){
   const r = j.routes[0], pts = r.geometry.coordinates, st = [], from = {i:0};
@@ -1265,24 +1265,67 @@ function cicRouteCoverage(route){
   for(let d=0;d<=total;d+=50){while(seg<cum.length-1&&cum[seg]<d)seg++;const span=cum[seg]-cum[seg-1]||1,t=Math.max(0,Math.min(1,(d-cum[seg-1])/span)),lon=pts[seg-1][0]+(pts[seg][0]-pts[seg-1][0])*t,lat=pts[seg-1][1]+(pts[seg][1]-pts[seg-1][1])*t;if(lon<bb.lo||lon>bb.hi||lat<bb.ba||lat>bb.bb)continue;const [x,y]=xy(lon,lat),gx=Math.floor(x/cell),gy=Math.floor(y/cell);let best=0;for(let ix=-1;ix<=1;ix++)for(let iy=-1;iy<=1;iy++)for(const q of grid.get((gx+ix)+','+(gy+iy))||[]){const dist=Math.hypot(x-q[0],y-q[1]);if(dist<=45)best=Math.max(best,q[2]);}covered+=best;count++;}
   return count?covered/count:null;
 }
-function chooseORSRoute(j){
-  const fs=(j.features||[]).filter(f=>f.geometry && f.geometry.coordinates && f.properties && f.properties.segments && f.properties.segments[0]);
-  if(!fs.length)throw new Error('Ruta ORS vacía');
-  const rs=fs.map(f=>normORS(j,f));
-  if(!S.safeRoute || !CIC.fc){rs[0].routeInfo={coverage:null,alternatives:fs.length,prioritized:false,compared:false};return rs[0];}
-  const scored=rs.map(r=>{const c=cicRouteCoverage(r);return {r,c,score:(c==null?0:c)-Math.max(0,r.dist/Math.max(1,rs[0].dist)-1)*.75};});
-  scored.sort((a,b)=>b.score-a.score);
-  const best=scored[0]; best.r.routeInfo={coverage:best.c,alternatives:fs.length,prioritized:fs.length>1,compared:fs.length>1}; return best.r;
-}
-async function getRoute(a, b){
-  if(S.safeRoute&&!CIC.fc){try{const c=await cicCache();if(c&&c.fc&&Date.now()-c.t<30*86400000){CIC.fc=c.fc;CIC.t=c.t;}}catch(e){}}
-  if (S.orsKey) for (const prof of ['cycling-electric', 'cycling-regular']) {
-    const base={coordinates:[a,b],language:'es',instructions:true,instructions_format:'text',units:'m',elevation:true};
-    if(S.safeRoute){try{const body=Object.assign({},base,{alternative_routes:{target_count:3,share_factor:0.6,weight_factor:1.4}});return chooseORSRoute(await jfetch('https://api.openrouteservice.org/v2/directions/'+prof+'/geojson',{method:'POST',headers:{'Content-Type':'application/json',Authorization:S.orsKey},body:JSON.stringify(body)},8000));}catch(e){}}
-    try{const r=chooseORSRoute(await jfetch('https://api.openrouteservice.org/v2/directions/'+prof+'/geojson',{method:'POST',headers:{'Content-Type':'application/json',Authorization:S.orsKey},body:JSON.stringify(base)},8000));r.routeInfo=Object.assign({},r.routeInfo,{fallback:true});return r;}catch(e){}
+function xyMeters(lon,lat){const c=Math.cos(lat*Math.PI/180);return [lon*111320*c,lat*110540];}
+function pointLineDistance(p,a,b){const P=xyMeters(p[0],p[1]),A=xyMeters(a[0],a[1]),B=xyMeters(b[0],b[1]),dx=B[0]-A[0],dy=B[1]-A[1],u=Math.max(0,Math.min(1,((P[0]-A[0])*dx+(P[1]-A[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(P[0]-(A[0]+u*dx),P[1]-(A[1]+u*dy));}
+function lineDistance(p,line){let d=1e12;for(let i=1;i<line.length;i++)d=Math.min(d,pointLineDistance(p,line[i-1],line[i]));return d;}
+function lineLength(line){let n=0;for(let i=1;i<line.length;i++)n+=hav({latitude:line[i-1][1],longitude:line[i-1][0]},{latitude:line[i][1],longitude:line[i][0]});return n;}
+function interpolateLine(line,f){const lens=[0];for(let i=1;i<line.length;i++)lens.push(lens[i-1]+hav({latitude:line[i-1][1],longitude:line[i-1][0]},{latitude:line[i][1],longitude:line[i][0]}));const total=lens[lens.length-1],target=total*f;let i=1;while(i<lens.length-1&&lens[i]<target)i++;const t=(target-lens[i-1])/Math.max(1,lens[i]-lens[i-1]);return [line[i-1][0]+(line[i][0]-line[i-1][0])*t,line[i-1][1]+(line[i][1]-line[i-1][1])*t];}
+function cycleCandidates(route){
+  if(!CIC.fc||!route||!route.pts||route.pts.length<2)return [];
+  const full=route.pts.map(p=>[p[0],p[1]]),base=[];let walk=0;for(let i=0;i<full.length;i++){if(!i||walk>=100){base.push(full[i]);walk=0;}if(i)walk+=hav({latitude:full[i-1][1],longitude:full[i-1][0]},{latitude:full[i][1],longitude:full[i][0]});}if(base[base.length-1]!==full[full.length-1])base.push(full[full.length-1]);
+  const xs=base.map(p=>p[0]),ys=base.map(p=>p[1]),loX=Math.min(...xs)-.007,hiX=Math.max(...xs)+.007,loY=Math.min(...ys)-.007,hiY=Math.max(...ys)+.007,out=[];
+  for(const f of CIC.fc.features){const k=f.properties&&f.properties.k,line=f.geometry&&f.geometry.coordinates;if(!line||line.length<2)continue;const fx=line.map(p=>p[0]),fy=line.map(p=>p[1]);if(Math.max(...fx)<loX||Math.min(...fx)>hiX||Math.max(...fy)<loY||Math.min(...fy)>hiY)continue;const len=lineLength(line);if(len<220)continue;
+    // Find the longest portion of this mapped facility that lies within a practical corridor of the ordinary route.
+    const samples=[],step=60,n=Math.max(1,Math.ceil(len/step));for(let i=0;i<=n;i++){const q=interpolateLine(line,i/n);samples.push({f:i/n,d:lineDistance(q,base)});}
+    let bestRun=null,run=null;for(const q of samples){if(q.d<=550){if(!run)run={a:q.f,b:q.f,n:0,d:0};run.b=q.f;run.n++;run.d+=q.d;}else if(run){if(!bestRun||run.b-run.a>bestRun.b-bestRun.a)bestRun=run;run=null;}}if(run&&(!bestRun||run.b-run.a>bestRun.b-bestRun.a))bestRun=run;
+    if(!bestRun)continue;const a=bestRun.a,b=bestRun.b,segLen=len*(b-a);if(segLen<180)continue;
+    const sub=[interpolateLine(line,a)];for(const q of line){const dist=lineDistance(q,[interpolateLine(line,a),interpolateLine(line,b)]);if(dist<12&&lineDistance(q,base)<580)sub.push(q);}sub.push(interpolateLine(line,b));
+    // A score prioritizes separated tracks, then cycle lanes, then shared streets, while favoring a substantial nearby section.
+    const type=k==='s'?1:k==='l'?.72:k==='p'?.3:0,mean=bestRun.d/Math.max(1,bestRun.n),proximity=Math.max(0,1-mean/600),score=type*.62+Math.min(1,segLen/700)*.18+proximity*.20;
+    out.push({line:sub,score,share:Math.min(1,segLen/len),len:segLen,k});
   }
-  const r=normOSRM(await jfetch('https://routing.openstreetmap.de/routed-bike/route/v1/driving/'+a.join(',')+';'+b.join(',')+'?overview=full&geometries=geojson&steps=true',{},8000));
-  r.routeInfo={coverage:null,alternatives:1,prioritized:false,compared:false,fallback:true};return r;
+  return out.sort((a,b)=>b.score-a.score).slice(0,2);
+}
+function routeCycleCoverage(route,line,aIdx,bIdx){
+  if(!route||!route.pts||!line||aIdx==null||bIdx==null)return 0;
+  let lo=Math.min(aIdx,bIdx),hi=Math.max(aIdx,bIdx);if(hi-lo<2)return 0;
+  const sub=route.pts.slice(lo,hi+1);let total=0,near=0;
+  for(let i=0;i<sub.length;i++){if(i&&hav({latitude:sub[i-1][1],longitude:sub[i-1][0]},{latitude:sub[i][1],longitude:sub[i][0]})<1)continue;total++;if(lineDistance([sub[i][0],sub[i][1]],line)<=35)near++;}
+  return total?near/total:0;
+}
+function makeOrsReq(coords){return {coordinates:coords,language:'es',instructions:true,instructions_format:'text',units:'m',elevation:true};}
+async function orsRoute(coords,profile){const j=await jfetch('https://api.openrouteservice.org/v2/directions/'+profile+'/geojson',{method:'POST',headers:{'Content-Type':'application/json',Authorization:S.orsKey},body:JSON.stringify(makeOrsReq(coords))},10000);const f=(j.features||[]).find(x=>x.geometry&&x.properties&&x.properties.segments);if(!f)throw new Error('ORS sin geometría');return {route:normORS(j,f),feature:f};}
+async function getRoute(a,b){
+  let ordinary=null,profile='cycling-electric';
+  if(S.orsKey){
+    for(const prof of ['cycling-electric','cycling-regular']){try{const x=await orsRoute([a,b],prof);ordinary=x.route;profile=prof;break;}catch(e){}}
+  }
+  if(!ordinary){const r=normOSRM(await jfetch('https://routing.openstreetmap.de/routed-bike/route/v1/driving/'+a.join(',')+';'+b.join(',')+'?overview=full&geometries=geojson&steps=true',{},8000));r.routeInfo={mode:'fallback',message:'Ruta normal para bicicleta: el servicio disponible no puede calcular pasos por ciclorrutas.'};return r;}
+  ordinary.routeInfo={mode:'ordinary',message:'Ruta normal para bicicleta; no se encontró un tramo ciclista conectado para priorizar.'};
+  if(!S.safeRoute)return ordinary;
+  if(!CIC.fc){try{const c=await cicCache();if(c&&c.fc&&Date.now()-c.t<30*86400000){CIC.fc=c.fc;CIC.t=c.t;}}catch(e){}}
+  if(!CIC.fc){ordinary.routeInfo={mode:'ordinary',message:'Ruta normal para bicicleta; no se priorizaron ciclorrutas porque los datos de Medellín aún no están cargados.'};return ordinary;}
+  const candidates=cycleCandidates(ordinary); if(!candidates.length)return ordinary;
+  let best=null;
+  for(const c of candidates){
+    const fractions=c.len>900?[.18,.82]:[.15,.85],p1=interpolateLine(c.line,fractions[0]),p2=interpolateLine(c.line,fractions[1]);
+    const forward=hav({latitude:a[1],longitude:a[0]},{latitude:p1[1],longitude:p1[0]})+hav({latitude:b[1],longitude:b[0]},{latitude:p2[1],longitude:p2[0]});
+    const reverse=hav({latitude:a[1],longitude:a[0]},{latitude:p2[1],longitude:p2[0]})+hav({latitude:b[1],longitude:b[0]},{latitude:p1[1],longitude:p1[0]});
+    const [u,v]=forward<=reverse?[p1,p2]:[p2,p1];
+    try{
+      const x=await orsRoute([a,u,v,b],profile),r=x.route,w=x.feature.properties.way_points||[];
+      // Directions response must identify both snapped intermediate waypoints.
+      const wi=Array.isArray(w)&&w.length>=4?w:[ ];if(!wi.length)continue;
+      const coverage=routeCycleCoverage(r,c.line,wi[1],wi[2]);
+      const detour=r.dist/Math.max(1,ordinary.dist);
+      if(coverage<.65||detour>1.60)continue;
+      const score=(c.score*.68+coverage*.32)-Math.max(0,detour-1)*.8;
+      if(!best||score>best.score)best={route:r,score,coverage,detour,c};
+    }catch(e){}
+  }
+  if(!best)return ordinary;
+  best.route.routeInfo={mode:'cycleway',coverage:best.coverage,detour:best.detour,kind:best.c.k,message:'Ruta calculada pasando por un tramo ciclista mapeado y verificado en la geometría; no garantiza que toda la ruta tenga infraestructura ciclista.'};
+  return best.route;
 }
 function getStart(){
   if (LF && Date.now() - LF.t < 20000) return Promise.resolve([LF.lon, LF.lat]);
@@ -1369,7 +1412,7 @@ function navPreview(){
   const km = p.r.dist / 1000, tr = routeTerrain(p.r), arr = Math.max(0, Math.round(T.pct - (tr ? needWh(km, tr.asc, tr.desc) : km * baseFor(T.dir)) / S.cap * 100));
   const h = document.createElement('b'); h.textContent = p.dest.label; el.appendChild(h);
   const d = document.createElement('div'); d.className = 'sub'; d.textContent = nf(km, 1) + ' km · ' + Math.max(1, Math.round(p.r.dur / 60)) + ' min' + (tr ? ' · ↑' + Math.round(tr.asc) + ' m ↓' + Math.round(tr.desc) + ' m' : '') + ' · llegarías con ' + arr + ' % de batería'; el.appendChild(d);
-  const ri=p.r.routeInfo; if(ri){const n=document.createElement('p');n.className='note'; if(!S.safeRoute)n.textContent='Ruta para bicicleta; preferencia por ciclorrutas desactivada.'; else if(ri.fallback)n.textContent='Ruta para bicicleta sin comparación de ciclorrutas: el servicio de respaldo no ofrece rutas alternativas.'; else if(ri.coverage==null)n.textContent='Ruta para bicicleta. No hay datos ciclistas suficientes para esta zona; se muestra la ruta normal.'; else if(!ri.compared)n.textContent='El servicio solo devolvió una ruta, así que no fue posible comparar alternativas con los datos ciclistas.'; else n.textContent='Preferencia ciclista: elegida entre '+ri.alternatives+' alternativas. Índice estimado de cercanía a infraestructura ciclista mapeada: '+Math.round(ri.coverage*100)+' de 100. Da más peso a ciclorrutas separadas; no es porcentaje del trayecto, no confirma continuidad ni garantiza seguridad.'; el.appendChild(n);}
+  const ri=p.r.routeInfo; if(ri){const n=document.createElement('p');n.className='note'; if(ri.mode==='cycleway')n.textContent='Ruta pasa por un tramo ciclista mapeado ('+Math.round(ri.coverage*100)+'% de ese tramo comprobado en el cálculo). Desvío aproximado: '+Math.round((ri.detour-1)*100)+'%. No garantiza infraestructura continua ni seguridad.'; else n.textContent=ri.message||'Ruta normal para bicicleta; no se pudo priorizar infraestructura ciclista.'; el.appendChild(n);}
   const g = document.createElement('button'); g.className = 'primary'; g.type = 'button'; g.textContent = 'Iniciar navegación'; g.onclick = navStart; el.appendChild(g);
   el.hidden = false;
 }
@@ -1892,7 +1935,7 @@ function warmOn(){
     if (T.on) return;
     const a = Math.round(p.coords.accuracy); LF = {lat:p.coords.latitude, lon:p.coords.longitude, t:Date.now()}; refreshAutoTheme(); if (LOC !== 'ok') setLoc('ok');
     $('gps').textContent = a <= 20 ? 'Señal GPS buena (±' + a + ' m). Listo para iniciar.' : (a <= 60 ? 'Señal regular' : 'Señal débil') + ' (±' + a + ' m). ' + (a <= 60 ? 'Espera un momento.' : 'Sal a un lugar abierto.');
-    $('dbg').textContent = 'v47 · en espera · ±' + a + ' m';
+    $('dbg').textContent = 'v48 · en espera · ±' + a + ' m';
     mapPos(p.coords.latitude, p.coords.longitude);
   }, e => { if (e.code === 1) setLoc('denied'); $('gps').textContent = e.code === 1 ? 'Ubicación desactivada.' : 'Buscando señal GPS…'; },
   {enableHighAccuracy:true, maximumAge:0, timeout:60000});
