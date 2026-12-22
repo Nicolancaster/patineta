@@ -250,12 +250,18 @@ h2.ph{font:700 2.05rem/1.1 var(--sans);letter-spacing:-.02em;text-transform:none
 :root[data-theme="light"] #toast{background:rgba(255,255,255,.88)}
 #dbg3{white-space:pre-line}
 
-.mapchips{position:absolute;left:12px;top:12px;z-index:5}
+.mapchips{position:absolute;left:12px;right:12px;top:12px;z-index:5;display:flex;gap:8px;flex-wrap:wrap}
 .chip{padding:8px 14px;border-radius:999px;font-size:.88rem;font-weight:600;background:rgba(23,26,31,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);color:var(--mut)}
-.chip.on{color:#59d38c;border-color:rgba(89,211,140,.5)}
+.chip.on{color:#59d38c;border-color:rgba(89,211,140,.5)}#parkBtn.on{color:#ffd166;border-color:rgba(255,209,102,.55)}
 .cleg{position:absolute;left:12px;top:56px;z-index:5;padding:8px 10px;border-radius:12px;background:rgba(23,26,31,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);font-size:.74rem;line-height:1.7;color:var(--fg)}
 .cleg[hidden]{display:none}.cleg i{display:inline-block;width:22px;height:0;border-top:3px solid #59d38c;vertical-align:middle;margin-right:8px}
 .cleg i.l{border-top-style:dashed}.cleg i.p{border-top:2px dotted #a3e4bf}
+.parklegend{position:absolute;left:12px;top:calc(env(safe-area-inset-top,0px) + 118px);z-index:5;max-width:min(90vw,330px);padding:8px 10px;border-radius:12px;background:rgba(23,26,31,.84);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);font-size:.72rem;line-height:1.5;color:var(--fg)}
+.parklegend[hidden]{display:none}.parklegend .pkrow{display:flex;gap:7px;align-items:flex-start}.parklegend i{display:inline-grid;place-items:center;flex:none;width:16px;height:16px;border-radius:50%;font-style:normal;font-size:10px;background:#ffd166;color:#242018}.parklegend small{display:block;color:var(--mut)}
+.parkpin{width:32px;height:32px;border:2px solid #252932;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);display:grid;place-items:center;background:#ffd166;color:#242018;box-shadow:0 2px 8px #0008;font-size:17px}.parkpin span{transform:rotate(45deg)}.parkpin.limited{background:#8bd3dd;color:#10272b}
+.parkpop{font:14px/1.4 system-ui,sans-serif;color:#17191d;min-width:210px;max-width:260px}.parkpop b{display:block;font-size:15px;margin-bottom:4px}.parkpop .pstatus{font-weight:700;color:#286b43;margin:3px 0}.parkpop .pstatus.limited{color:#805b08}.parkpop p{margin:3px 0}.parkpop a{display:inline-block;margin-top:5px;color:#1769aa;text-decoration:underline}
+:root[data-theme="light"] .parklegend{background:rgba(255,255,255,.9)}
+
 :root[data-theme="light"] .chip,:root[data-theme="light"] .cleg{background:rgba(255,255,255,.85)}
 
 body[data-page="map"] main{padding:0;height:0;overflow:hidden}
@@ -271,7 +277,7 @@ body[data-page="map"] main{padding:0;height:0;overflow:hidden}
 :root[data-theme="light"] .searchbar,:root[data-theme="light"] .fab{background:rgba(255,255,255,.88)}
 
 #dest.searchbar{display:flex;width:calc(100% - 24px);margin:0;padding:13px 16px;font-size:1rem;font-weight:400}
-.mapchips{top:calc(env(safe-area-inset-top,0px) + 74px)}.cleg{top:calc(env(safe-area-inset-top,0px) + 118px)}
+.mapchips{top:calc(env(safe-area-inset-top,0px) + 74px)}.cleg{top:calc(env(safe-area-inset-top,0px) + 118px)}.parklegend{top:calc(env(safe-area-inset-top,0px) + 162px)}
 .mapwrap #prof{left:12px;right:72px;padding:8px 12px 6px;max-height:112px;border-radius:14px;background:rgba(23,26,31,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .mapwrap #prof .cl{margin:0 0 4px;font-size:.72rem;letter-spacing:.03em;text-transform:none;color:var(--fg)}
 .mapwrap #prof svg{display:block;height:52px;width:100%}
@@ -500,7 +506,7 @@ label input,label select{border-radius:14px}
 <div id="topbar" aria-hidden="true"><span id="topT"></span></div>
 <main>
   <section class="page" data-p="trip">
-    <div class="brand"><b>RODAR</b><i></i><span class="ver">v48</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <div class="brand"><b>RODAR</b><i></i><span class="ver">v49</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
     <canvas id="road" role="img" aria-label="Escena de la carretera"></canvas>
     <div class="gauge">
     <svg viewBox="0 0 300 300" aria-hidden="true">
@@ -534,7 +540,7 @@ label input,label select{border-radius:14px}
     <details class="more"><summary>Más datos del trayecto</summary><p id="whkm" class="cap">Con tu consumo reciente</p><p id="wh" class="cap">% según la app de Segway</p><div class="cards"><div class="card"><div class="cv num"><span id="vmax">0</span><small>km/h</small></div><div class="cl">Velocidad máx.</div></div><div class="card"><div class="cv num"><span id="avg">0</span><small>km/h</small></div><div class="cl">Velocidad media</div></div><div class="card"><div class="cv num"><span id="rem">—</span><small>km</small></div><div class="cl">Falta de ruta</div></div><div class="card"><div class="cv num"><span id="used">0</span><small>Wh</small></div><div class="cl">Energía usada</div></div><div class="card"><div class="cv num"><span id="asc">0</span><small>m</small></div><div class="cl">Subida acumulada</div></div><div class="card"><div class="cv num"><span id="desc">0</span><small>m</small></div><div class="cl">Bajada acumulada</div></div></div></details>
   </section>
   <section class="page" data-p="map">
-    <div class="mapwrap"><div id="map" class="mapc"></div><button id="dest" class="searchbar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>¿A dónde vamos?</span></button><div class="mapchips"><button id="cicBtn" type="button" class="chip on">Ciclorrutas</button></div><div id="cicLeg" class="cleg"><div><i class="s"></i>Ciclorruta separada</div><div><i class="l"></i>Ciclobanda o carril</div><div><i class="p"></i>Calle compartida</div></div><div id="mapmsg" class="mapmsg"><i></i><span id="mapmsgT">Buscando tu ubicación…</span></div><button id="recBtn" class="fab" type="button" aria-label="Seguir mi ubicación" title="Seguir mi ubicación" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg><span>Seguirme</span></button><div id="prof" class="card" hidden></div></div>
+    <div class="mapwrap"><div id="map" class="mapc"></div><button id="dest" class="searchbar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>¿A dónde vamos?</span></button><div class="mapchips"><button id="cicBtn" type="button" class="chip on">Ciclorrutas</button><button id="parkBtn" type="button" class="chip on">Bicis y carga</button></div><div id="cicLeg" class="cleg"><div><i class="s"></i>Ciclorruta separada</div><div><i class="l"></i>Ciclobanda o carril</div><div><i class="p"></i>Calle compartida</div></div><div id="parkLeg" class="parklegend"><div class="pkrow"><i>⚡</i><span>Carga para patineta/bici confirmada<small>Premium Plaza · Viva Envigado</small></span></div><div class="pkrow"><i>⚡</i><span>Carga para bici confirmada<small>Unicentro · patineta por confirmar</small></span></div><div class="pkrow"><i>🚲</i><span>Parqueadero de bici; carga no confirmada<small>Santafé · Unión Plaza</small></span></div></div><div id="mapmsg" class="mapmsg"><i></i><span id="mapmsgT">Buscando tu ubicación…</span></div><button id="recBtn" class="fab" type="button" aria-label="Seguir mi ubicación" title="Seguir mi ubicación" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg><span>Seguirme</span></button><div id="prof" class="card" hidden></div></div>
     <div class="grp"><button id="cicUp" type="button">Actualizar ciclorrutas de Medellín</button><button id="offGo" type="button">Descargar esta zona para usar sin conexión</button><button id="offDel" type="button" class="red">Borrar mapas descargados</button></div><p id="cicMsg" class="note"></p><p id="offMsg" class="note"></p>
   </section>
   <section class="page hist-draft" data-p="hist">
@@ -588,7 +594,7 @@ label input,label select{border-radius:14px}
     <h3 class="gh">Ayuda</h3><label>Guía de inicio<button id="onbAgain" type="button">Ver</button></label>
     <p id="dbg3" class="note"></p>
     <p id="dbg2" class="note"></p>
-    <p id="dbg" class="cap">v48 · sin lecturas todavía</p>
+    <p id="dbg" class="cap">v49 · sin lecturas todavía</p>
   </section>
 </main>
 <nav id="tabbar" aria-label="Secciones"><i id="lens"></i><button type="button" data-p="trip" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1"/></svg><span>Viaje</span></button><button type="button" data-p="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1112 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Mapa</span></button><button type="button" data-p="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>Historial</span></button><button type="button" data-p="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Ajustes</span></button></nav>
@@ -636,6 +642,23 @@ const needWh = (km, asc, desc) => Math.max(0, flatE() * km + 0.35 * (asc || 0) -
 function terrCum(P){ if (!P.length || P[0].length < 3) return null; const a = [0], d = [0]; let ref = P[0][2], sa = 0, sd = 0; for (let i = 1; i < P.length; i++) { const e = P[i][2]; if (e - ref >= 3) { sa += e - ref; ref = e; } else if (ref - e >= 3) { sd += ref - e; ref = e; } a.push(sa); d.push(sd); } return {a, d}; }
 function routeTerrain(r){ const t = terrCum(r.pts); return t ? {asc:t.a[t.a.length - 1], desc:t.d[t.d.length - 1]} : null; }
 const OFF = {tpl:null};
+const PARKS=[
+ {id:'premium',name:'Premium Plaza',lat:6.228946,lon:-75.5708693,status:'Carga para patineta/bici confirmada',level:'confirmed',details:'El centro comercial publica parqueadero especial para bici o patineta: 100 celdas, gratis, con carga para vehículos eléctricos. Nico confirma que ha cargado su patineta aquí.',href:'https://maps.google.com/?cid=15670866259281919626&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',info:'https://ccpremiumplaza.com/parqueaderos/'},
+ {id:'viva-envigado',name:'Viva Envigado',lat:6.1763365,lon:-75.5909199,status:'Carga para patineta/bici confirmada',level:'confirmed',details:'Nico confirma que ha cargado su patineta aquí. Viva publica 140 cupos para bici y 12 módulos de carga para patinetas y bicicletas eléctricas.',href:'https://maps.google.com/?cid=5932023194326440269&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',info:'https://ccviva.com/buenaventura/sostenibilidad'},
+ {id:'unicentro',name:'Unicentro Medellín',lat:6.2410857,lon:-75.5869953,status:'Carga para bici eléctrica confirmada · patineta por confirmar',level:'limited',details:'Publica Bici-Estación para 72 bicicletas con zona de carga eléctrica. No encontré confirmación de carga para patinetas.',href:'https://maps.google.com/?cid=4786471141057807270&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',info:'https://unicentromedellin.com.co/parqueadero-de-bicicletas/'},
+ {id:'santafe',name:'Santafé Medellín',lat:6.196852,lon:-75.574351,status:'Parqueadero para bici · carga no confirmada',level:'limited',details:'El centro comercial publica 30 espacios para bicicletas en sótano 3, sector Aguacatala. No confirma puntos de carga.',href:'https://maps.google.com/?cid=17971441321300869641&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',info:'https://www.santafemedellin.com/servicio/parqueadero-de-bicicletas'},
+ {id:'union-plaza',name:'Unión Plaza',lat:6.2513247,lon:-75.5668109,status:'Parqueadero para bici · carga no confirmada',level:'limited',details:'El centro comercial anuncia servicio de parqueo de bicicletas. No encontré capacidad ni confirmación de carga.',href:'https://maps.google.com/?cid=2658534603547716989&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',info:'https://unionplaza.com.co/parqueadero-de-bicicletas/'}
+];
+const PARK_MARKERS=[];
+function parkPopupNode(p){const d=document.createElement('div');d.className='parkpop';const b=document.createElement('b');b.textContent=p.name;d.appendChild(b);const st=document.createElement('div');st.className='pstatus'+(p.level==='limited'?' limited':'');st.textContent=p.status;d.appendChild(st);const text=document.createElement('p');text.textContent=p.details;d.appendChild(text);const pos=document.createElement('small');pos.textContent='Pin en la ubicación del centro comercial; la celda/módulo puede estar en otro punto del parqueadero.';d.appendChild(pos);const a=document.createElement('a');a.href=p.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Abrir en Google Maps';d.appendChild(a);const info=document.createElement('a');info.href=p.info;info.target='_blank';info.rel='noopener noreferrer';info.textContent=' · Fuente / detalles';d.appendChild(info);return d;}
+function setParkVisibility(){const on=S.parks!==false;PARK_MARKERS.forEach(x=>{if(x.kind==='leaflet'){if(on&&!MAP.hasLayer(x.marker))x.marker.addTo(MAP);else if(!on&&MAP.hasLayer(x.marker))MAP.removeLayer(x.marker);}else x.marker.getElement().style.display=on?'':'none';});$('parkBtn').classList.toggle('on',on);$('parkLeg').hidden=!on;}
+function addParkMarkers(){
+ if(GLM&&!PARK_MARKERS.some(x=>x.kind==='gl'))PARKS.forEach(p=>{const el=document.createElement('button');el.type='button';el.className='parkpin '+(p.level==='limited'?'limited':'confirmed');el.setAttribute('aria-label',p.name+': '+p.status);const sp=document.createElement('span');sp.textContent=p.level==='limited'?'🚲':'⚡';el.appendChild(sp);const pop=new maplibregl.Popup({offset:18,maxWidth:'290px'}).setDOMContent(parkPopupNode(p));const m=new maplibregl.Marker({element:el,anchor:'bottom'}).setLngLat([p.lon,p.lat]).setPopup(pop).addTo(GLM);PARK_MARKERS.push({kind:'gl',marker:m});});
+ if(MAP&&!PARK_MARKERS.some(x=>x.kind==='leaflet'))PARKS.forEach(p=>{const icon=L.divIcon({className:'',html:'<div class="parkpin '+(p.level==='limited'?'limited':'confirmed')+'"><span>'+(p.level==='limited'?'🚲':'⚡')+'</span></div>',iconSize:[32,32],iconAnchor:[16,32]});const m=L.marker([p.lat,p.lon],{icon}).bindPopup(parkPopupNode(p),{maxWidth:290});PARK_MARKERS.push({kind:'leaflet',marker:m});});
+ setParkVisibility();
+}
+$('parkBtn').onclick=()=>{S.parks=S.parks===false;save();setParkVisibility();};
+$('parkBtn').classList.toggle('on',S.parks!==false);$('parkLeg').hidden=S.parks===false;
 const CIC = {on:true, fc:null, t:0, asked:false};
 const SV = {v:0, to:0, raf:0};
 function spdTo(x){ SV.to = x; if (!SV.raf) SV.raf = requestAnimationFrame(spdTick); }
@@ -761,7 +784,7 @@ function setPct(v, auto){
 
 function onPos(p){
   const c0 = p.coords, fl = abUpdate(c0.latitude, c0.longitude, c0.accuracy, p.timestamp), c = {latitude:fl[0], longitude:fl[1], accuracy:c0.accuracy, speed:c0.speed, heading:c0.heading, altitude:c0.altitude, altitudeAccuracy:c0.altitudeAccuracy}; LF = {lat:c.latitude, lon:c.longitude, t:Date.now()}; refreshAutoTheme(); if (LOC !== 'ok') setLoc('ok');
-  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v48 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
+  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v49 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
   if (c.accuracy > 60) { $('gps').textContent = 'Señal débil (±' + Math.round(c.accuracy) + ' m). Sal a un lugar abierto.'; return; }
   const prev = T.last, dt = prev ? (p.timestamp - prev.t) / 1000 : 0;
   if (prev && dt < 0.8 && c.speed == null) return;
@@ -1093,7 +1116,7 @@ function initLeaflet(){
     RL = L.polyline([], {color:'#8b95ab', weight:4, dashArray:'6 8'}).addTo(MAP);
     TR = L.polyline([], {color:'#ff7a1a', weight:5, lineCap:'round'}).addTo(MAP); drawRoute();
     MK = L.marker(c0, {icon: L.divIcon({className:'', html:'<div class="me"><b></b></div>', iconSize:[28, 28], iconAnchor:[14, 14]}), interactive:false, keyboard:false}).addTo(MAP);
-    if (T.last) mapPos(T.last.c.latitude, T.last.c.longitude);
+    if (T.last) mapPos(T.last.c.latitude, T.last.c.longitude); addParkMarkers();
   } catch(e) {} });
 }
 let TL = null;
@@ -1160,7 +1183,7 @@ function glInit(){
   m.getCanvas().addEventListener('touchstart', e => { if (e.touches.length >= 2) userMovedMap(); }, {passive:true});
   m.getCanvas().addEventListener('wheel', userMovedMap, {passive:true});
   m.getCanvas().addEventListener('dblclick', userMovedMap, {passive:true});
-  if (T.last) mapPos(T.last.c.latitude, T.last.c.longitude);
+  if (T.last) mapPos(T.last.c.latitude, T.last.c.longitude); setTimeout(addParkMarkers,0);
 }
 function glLayers(){ try {
   const m = GLM, A = '#ff7a1a';
@@ -1935,7 +1958,7 @@ function warmOn(){
     if (T.on) return;
     const a = Math.round(p.coords.accuracy); LF = {lat:p.coords.latitude, lon:p.coords.longitude, t:Date.now()}; refreshAutoTheme(); if (LOC !== 'ok') setLoc('ok');
     $('gps').textContent = a <= 20 ? 'Señal GPS buena (±' + a + ' m). Listo para iniciar.' : (a <= 60 ? 'Señal regular' : 'Señal débil') + ' (±' + a + ' m). ' + (a <= 60 ? 'Espera un momento.' : 'Sal a un lugar abierto.');
-    $('dbg').textContent = 'v48 · en espera · ±' + a + ' m';
+    $('dbg').textContent = 'v49 · en espera · ±' + a + ' m';
     mapPos(p.coords.latitude, p.coords.longitude);
   }, e => { if (e.code === 1) setLoc('denied'); $('gps').textContent = e.code === 1 ? 'Ubicación desactivada.' : 'Buscando señal GPS…'; },
   {enableHighAccuracy:true, maximumAge:0, timeout:60000});
