@@ -515,7 +515,7 @@ label input,label select{border-radius:14px}
 <div id="topbar" aria-hidden="true"><span id="topT"></span></div>
 <main>
   <section class="page" data-p="trip">
-    <div class="brand"><b>RODAR</b><i></i><span class="ver">v53</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <div class="brand"><b>RODAR</b><i></i><span class="ver">v58</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
     <canvas id="road" role="img" aria-label="Escena de la carretera"></canvas>
     <div class="gauge">
     <svg viewBox="0 0 300 300" aria-hidden="true">
@@ -542,6 +542,7 @@ label input,label select{border-radius:14px}
     <div class="seg" id="dir" role="group" aria-label="Dirección del viaje">
     <button data-d="ida">Ida</button><button data-d="vuelta">Vuelta</button><button data-d="otro">Otra ruta</button>
   </div>
+    <div id="tripRecovery" class="card recovery" hidden role="status"><b>Hay un viaje sin cerrar</b><p id="tripRecoveryText"></p><button id="tripRecover" type="button" class="primary">Recuperar viaje</button><button id="tripDiscard" type="button">Descartar copia</button></div>
     <div class="ctl"><button id="go" class="primary" type="button">Iniciar viaje</button><button id="fin" class="danger" type="button">Finalizar viaje</button></div>
     <div id="sum" class="card" hidden></div>
     <div class="cards"><div class="card"><div class="cv num"><span id="dist">0</span><small>km</small></div><div class="cl">Distancia</div></div><div class="card"><div class="cv num"><span id="mov">0</span><small></small></div><div class="cl">Tiempo rodando</div></div><div class="card"><div class="cv num"><span id="rt">—</span><small>h:mm</small></div><div class="cl">Tiempo restante</div></div><div class="card"><div class="cv num"><span id="arr">—</span><small>%</small></div><div class="cl">Llegarás con</div></div></div>
@@ -679,6 +680,24 @@ if (!S.baseV) { if (S.base === 8) S.base = 7.1; S.baseV = 1; }
 if (!S.vv) { if (S.kmEvery === 5) S.kmEvery = 1; S.vv = 1; }
 S.watch = false; S.mix = false;
 const T = {on:false, dist:0, mov:0, pct:100, startPct:100, log:[], spd:0, last:null, watch:null, lock:null, said:{}, dir:S.dir || 'otro', asc:0, desc:0, alt:null, altRef:null, id:null, max:0, pts:[], lastPt:0, ri:0};
+const TRIP_DRAFT_KEY = 'mp-active-trip-v1'; let RECOVERY_PENDING = false, recoveryData = null, lastTripCheckpoint = 0;
+function loadTripCheckpoint(){
+  try {
+    const d = JSON.parse(localStorage.getItem(TRIP_DRAFT_KEY) || 'null');
+    if (!d || d.v !== 1 || !Number.isFinite(d.id) || !Number.isFinite(d.dist) || d.dist < 0 || !Number.isFinite(d.savedAt)) return;
+    const num = (x, fallback=0) => Number.isFinite(x) ? x : fallback;
+    recoveryData = {on:false,id:d.id,dist:d.dist,mov:Math.max(0,num(d.mov)),pct:Math.max(0,Math.min(100,num(d.pct,100))),startPct:Math.max(0,Math.min(100,num(d.startPct,100))),dir:['ida','vuelta','otro'].includes(d.dir)?d.dir:'otro',asc:Math.max(0,num(d.asc)),desc:Math.max(0,num(d.desc)),max:Math.max(0,num(d.max)),pts:Array.isArray(d.pts)?d.pts.filter(q=>Array.isArray(q)&&q.length>=7&&q.slice(0,7).every(Number.isFinite)).slice(-500):[],lastPt:Math.max(0,num(d.lastPt)),log:Array.isArray(d.log)?d.log.filter(q=>q&&Number.isFinite(q.d)&&Number.isFinite(q.pct)).slice(-100):[],last:null,buf:[],spd:0,still:0,ri:0};
+    RECOVERY_PENDING = true;
+  } catch(e) {}
+}
+function saveTripCheckpoint(force=false){
+  if (!T.id || RECOVERY_PENDING) return;
+  const now=Date.now(); if (!force && now-lastTripCheckpoint<5000) return;
+  const d={v:1,savedAt:now,id:T.id,dist:T.dist,mov:T.mov,pct:T.pct,startPct:T.startPct,dir:T.dir,asc:T.asc,desc:T.desc,max:T.max,lastPt:T.lastPt,pts:T.pts.length<=500?T.pts:T.pts.filter((_,i)=>i%Math.ceil(T.pts.length/500)===0),log:T.log.slice(-100)};
+  try { localStorage.setItem(TRIP_DRAFT_KEY,JSON.stringify(d)); lastTripCheckpoint=now; } catch(e) {}
+}
+function clearTripCheckpoint(){ try { localStorage.removeItem(TRIP_DRAFT_KEY); } catch(e) {} RECOVERY_PENDING=false; recoveryData=null; lastTripCheckpoint=0; }
+loadTripCheckpoint();
 
 function save(){ try { localStorage.setItem('mp-settings', JSON.stringify(S)); } catch(e) {} }
 function fmtDur(s){ s = Math.round(s); const hh = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60, p = n => String(n).padStart(2, '0'); return hh ? hh + ':' + p(m) + ':' + p(x) : m + ':' + p(x); }
@@ -793,7 +812,7 @@ function setPct(v, auto){
 
 function onPos(p){
   const c0 = p.coords, accuracy = c0.accuracy;
-  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v53 · lecturas ' + T.n + ' · ±' + (Number.isFinite(accuracy) ? Math.round(accuracy) : '—') + ' m · GPS ' + (c0.speed == null ? 'sin dato' : (c0.speed * 3.6).toFixed(1) + ' km/h');
+  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v58 · lecturas ' + T.n + ' · ±' + (Number.isFinite(accuracy) ? Math.round(accuracy) : '—') + ' m · GPS ' + (c0.speed == null ? 'sin dato' : (c0.speed * 3.6).toFixed(1) + ' km/h');
   // A weak/invalid fix must not move the marker or become a route origin.
   if (!validGpsFix(c0)) { GPS_FIX_READY = false; $('gps').textContent = Number.isFinite(accuracy) && accuracy >= 0 ? 'Señal débil (±' + Math.round(accuracy) + ' m). Espera o sal a un lugar abierto.' : 'Precisión GPS no disponible. Esperando una lectura válida.'; if (NAV.on) navStatus('Esperando una ubicación GPS más precisa', 'warn', 6000); return; }
   GPS_FIX_READY = true; const fl = abUpdate(c0.latitude, c0.longitude, accuracy, p.timestamp), c = {latitude:fl[0], longitude:fl[1], accuracy, speed:c0.speed, heading:c0.heading, altitude:c0.altitude, altitudeAccuracy:c0.altitudeAccuracy}; LF = {lat:c.latitude, lon:c.longitude, t:Date.now()}; refreshAutoTheme(); if (LOC !== 'ok') setLoc('ok');
@@ -826,10 +845,11 @@ function onPos(p){
 }
 
 async function start(){
+  if (RECOVERY_PENDING) { $('tripRecovery').scrollIntoView({block:'center'}); $('gps').textContent = 'Primero recupera o descarta la copia del viaje anterior.'; return; }
   if (!('geolocation' in navigator)) { $('gps').textContent = 'Este navegador no tiene GPS.'; return; }
   if (!T.log.length) { T.startPct = T.pct; T.log.push({d:0, pct:T.pct}); }
   T.id = T.id || Date.now(); T.n = 0; T.buf = []; T.mp = T.pct; T.md = T.dist; T.ma = T.asc; T.mdn = T.desc; T.still = 0; AB.on = false; warmOff(); document.body.classList.add('has-trip'); document.body.classList.add('riding'); if (S.road !== false) { document.body.classList.add('road-on'); RD.mode = 'ride'; roadStart(); }
-  T.on = true; setMapFollow(true, false); T.last = null; $('go').textContent = 'Pausar'; $('sum').hidden = true;
+  T.on = true; setMapFollow(true, false); T.last = null; $('go').textContent = 'Pausar'; $('sum').hidden = true; saveTripCheckpoint(true);
   if (S.watch) watchOn();
   startSay();
   $('gps').textContent = 'Buscando señal GPS…';
@@ -847,10 +867,10 @@ function pause(){
   T.on = false; T.spd = 0; document.body.classList.remove('riding'); RD.mode = 'rest'; $('go').textContent = 'Reanudar'; watchOff();
   if (T.watch != null) navigator.geolocation.clearWatch(T.watch);
   try { T.lock && T.lock.release(); } catch(e) {}
-  saveTrip(); $('gps').textContent = 'En pausa.'; render();
+  saveTrip(); saveTripCheckpoint(true); $('gps').textContent = 'En pausa.'; render();
 }
 $('go').onclick = () => T.on ? pause() : start();
-$('reset').onclick = () => { if (T.on) pause(); Object.assign(T, {dist:0, mov:0, log:[], said:{}, startPct:T.pct, spd:0, id:null, asc:0, desc:0, alt:null, altRef:null, max:0, pts:[], lastPt:0, ri:0}); trackClear(); $('go').textContent = 'Iniciar viaje'; $('gps').textContent = 'Viaje reiniciado.'; document.body.classList.remove('road-on', 'has-trip'); RD.mode = 'rest'; render(); };
+$('reset').onclick = () => { if (T.on) pause(); clearTripCheckpoint(); Object.assign(T, {dist:0, mov:0, log:[], said:{}, startPct:T.pct, spd:0, id:null, asc:0, desc:0, alt:null, altRef:null, max:0, pts:[], lastPt:0, ri:0}); trackClear(); $('go').textContent = 'Iniciar viaje'; $('gps').textContent = 'Viaje reiniciado.'; document.body.classList.remove('road-on', 'has-trip'); RD.mode = 'rest'; render(); };
 let finTimer = 0;
 function showSummary(rows, note, rt, dir){
   const el = $('sum'); el.textContent = '';
@@ -879,7 +899,7 @@ function finish(){
   const rt = T.pts.length > 10 ? {pts:T.pts.slice()} : null;
   showSummary(rows, (T.dist >= 200 ? 'Guardado en el historial (' + DL[T.dir] + ').' : 'Viaje muy corto: no se guardó en el historial.') + (drop > 0 && km >= 1 && (wh / km > 25 || wh / km < 3) ? ' El consumo salió fuera de lo normal (¿corregiste el % durante el viaje?), así que no se usará en tus estimaciones.' : ''), rt, T.dir);
   if (T.dist >= 200) addShareBtn(T.id);
-  Object.assign(T, {dist:0, mov:0, log:[], said:{}, startPct:T.pct, spd:0, id:null, asc:0, desc:0, alt:null, altRef:null, max:0, pts:[], lastPt:0, ri:0});
+  clearTripCheckpoint(); Object.assign(T, {dist:0, mov:0, log:[], said:{}, startPct:T.pct, spd:0, id:null, asc:0, desc:0, alt:null, altRef:null, max:0, pts:[], lastPt:0, ri:0});
   trackClear();
   $('go').textContent = 'Iniciar viaje'; $('gps').textContent = 'Viaje finalizado. GPS apagado.'; document.body.classList.remove('has-trip'); render();
   say('Viaje terminado. Hiciste ' + km.toFixed(1).replace('.', ',') + ' kilómetros en ' + (avg > 0 ? Math.round(km / avg * 60) : 0) + ' minutos. Te queda ' + T.pct + ' por ciento de batería.');
@@ -999,7 +1019,7 @@ function renderHist(){
 document.querySelectorAll('#dir button').forEach(b => b.onclick = () => { S.dir = T.dir = b.dataset.d; T.ri = 0; save(); drawRoute(); render(); });
 $('clr').onclick = () => { H = []; try { localStorage.removeItem('mp-trips'); } catch(e) {} renderHist(); render(); };
 $('clrAll').onclick = () => {
-  H = []; T.id = null; document.body.classList.remove('has-trip');
+  clearTripCheckpoint(); H = []; T.id = null; document.body.classList.remove('has-trip');
   try { localStorage.removeItem('mp-trips'); localStorage.removeItem('mp-settings'); localStorage.removeItem('mp-routes'); RT = {}; drawRoute(); } catch(e) {}
   Object.assign(S, {recent:[], onb:0, cap:187.2, res:5, base:7.1, baseV:1, voice:true, watch:false, dir:'otro'}); T.dir = 'otro';
   $('cap').value = S.cap; $('res').value = S.res; $('base').value = S.base; $('voice').checked = true; $('watch').checked = false; $('capSel').value = '187.2';
@@ -1716,7 +1736,7 @@ cicVis(); cicInfo();
 $('hapOn').checked = S.haptics !== false; $('hapOn').onchange = e => { S.haptics = e.target.checked; save(); };
 if (!S.onb) onbOpen(0);
 initMap();
-addEventListener('pagehide', saveTrip);
+addEventListener('pagehide', () => { saveTripCheckpoint(true); saveTrip(); });
 
 const RD = {on:false, vis:0, trav:0, last:0, acc:'#ff7a1a', mode:'rest', pose:1, ph:0, t:0, bt:0, wa:0, km:'0.0'};
 const lp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -1981,11 +2001,11 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { glWake(); if (document.body.dataset.page === 'trip' && S.road !== false && document.body.classList.contains('road-on')) roadStart(); } });
 let WARM = null;
 function warmOn(){
-  if (T.on || WARM != null || !('geolocation' in navigator)) return;
+  if (RECOVERY_PENDING || T.on || WARM != null || !('geolocation' in navigator)) return;
   WARM = navigator.geolocation.watchPosition(p => {
     if (T.on) return;
     const accuracy = p.coords.accuracy, a = Number.isFinite(accuracy) && accuracy >= 0 ? Math.round(accuracy) : null;
-    $('dbg').textContent = 'v53 · en espera · ±' + (a == null ? '—' : a) + ' m';
+    $('dbg').textContent = 'v58 · en espera · ±' + (a == null ? '—' : a) + ' m';
     // Do not replace the last good location or move the map on a poor fix.
     if (!validGpsFix(p.coords)) { GPS_FIX_READY = false; $('gps').textContent = a == null ? 'Precisión GPS no disponible. Esperando una lectura válida.' : 'Señal débil (±' + a + ' m). Espera o sal a un lugar abierto.'; return; }
     LF = {lat:p.coords.latitude, lon:p.coords.longitude, t:Date.now()}; GPS_FIX_READY = true; refreshAutoTheme(); if (LOC !== 'ok') setLoc('ok');
@@ -1999,6 +2019,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 warmOn();
 try { document.fonts.load('600 20px "Barlow Condensed"'); } catch(e) {}
 setInterval(() => {
+  if (T.on) saveTripCheckpoint();
   if (T.on && T.last && Date.now() - T.last.t > 4000 && T.spd) { T.spd = 0; render(); }
   if (T.on && T.spd === 0 && !T.still) T.still = Date.now();
   const lim = (S.autoP == null ? 5 : S.autoP) * 60000;
@@ -2006,6 +2027,12 @@ setInterval(() => {
 }, 1000);
 renderHist();
 render();
+if (RECOVERY_PENDING && recoveryData) {
+  $('tripRecovery').hidden=false;
+  $('tripRecoveryText').textContent=nf(recoveryData.dist/1000,2)+' km · '+fmtDur(recoveryData.mov)+' en movimiento. El registro y la navegación no se reactivan solos; revisa los datos y toca Reanudar cuando estés detenido y listo.';
+  $('tripRecover').onclick=()=>{warmOff();Object.assign(T,recoveryData);RECOVERY_PENDING=false;recoveryData=null;AB.on=false;$('pct').value=T.pct;document.body.classList.add('has-trip');if(S.road!==false)document.body.classList.add('road-on');$('go').textContent='Reanudar';$('gps').textContent='Viaje recuperado. Reanuda manualmente cuando estés listo.';$('tripRecovery').hidden=true;saveTripCheckpoint(true);render();};
+  $('tripDiscard').onclick=()=>{if(!confirm('¿Descartar la copia de recuperación de este viaje? El historial guardado no se borrará.'))return;clearTripCheckpoint();$('tripRecovery').hidden=true;$('gps').textContent='Copia descartada.';render();};
+}
 </script>
 </body>
 </html>
