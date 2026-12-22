@@ -1703,6 +1703,8 @@ async function cicLoad(force){
     if (CIC.fc && !force && Date.now() - CIC.t < 30 * 86400000) { cicInfo(); return; }
     el.textContent = 'Descargando las ciclorrutas de OpenStreetMap… (puede tardar un momento)'; let j = null;
     for (const u of CIC_URLS) { try { j = await jfetch(u, {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'data=' + encodeURIComponent(CIC_Q)}, 90000); break; } catch(e) {} }
+    // Respaldo de solo lectura: la misma consulta OSM, sin enviar ubicación personal.
+    if (!j) { try { j = await jfetch('https://maps.mail.ru/osm/tools/overpass/api/interpreter?data=' + encodeURIComponent(CIC_Q), {}, 90000); } catch(e) {} }
     if (!j) { if (CIC.fc) cicInfo(' No pude actualizar ahora y uso las guardadas.'); else el.textContent = 'No pude descargar las ciclorrutas. Revisa la conexión y toca "Actualizar ciclorrutas".'; return; }
     const fc = cicConvert(j); if (!fc.features.length) { el.textContent = 'El servidor no devolvió ciclorrutas. Intenta de nuevo más tarde.'; return; }
     CIC.fc = fc; CIC.t = Date.now(); await cicCache({t:CIC.t, fc}); cicData(); cicInfo();
