@@ -82,7 +82,7 @@ label input[type=checkbox]:checked{background:var(--accent)}label input[type=che
 #top{position:sticky;top:0;z-index:25;padding:env(safe-area-inset-top,0px) 16px 0}
 #nav{display:flex;align-items:center;gap:14px;max-width:528px;margin:8px auto 0;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 #nav[hidden]{display:none}#nav svg{width:52px;height:52px;color:var(--accent);flex:none;transition:transform .25s}
-#nav .nt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#nav b{font-size:1.9rem;line-height:1}#navT{font-size:.95rem}#navS{color:var(--mut);font-size:.8rem}#nav button{padding:8px 12px}
+#nav .nt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}#nav b{font-size:1.9rem;line-height:1}#navT{font-size:.95rem}#navS{color:var(--mut);font-size:.8rem}#navState{font-size:.78rem;font-weight:600;color:var(--mut)}#navState:empty{display:none}#navState.working{color:var(--accent)}#navState.good{color:#52d68a}#navState.warn{color:#ffb454}#nav button{padding:8px 12px}
 #road{display:none;width:calc(100% + 32px);margin:0 -16px;height:280px;border:0;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 9%,#000 88%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 9%,#000 88%,transparent 100%)}
 .road-on #road{display:block}.road-on .gauge{display:none}.riding #dir{display:none}
 #map{height:min(64vh,540px);min-height:340px;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--card);margin-top:8px}#map[hidden]{display:none}
@@ -496,11 +496,11 @@ label input,label select{border-radius:14px}
 </head>
 <body data-page="trip">
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="sp-track" cx="60" cy="64" r="38"/><circle class="sp-arc" cx="60" cy="64" r="38"/><line class="sp-needle" x1="60" y1="64" x2="90" y2="64"/><circle cx="60" cy="64" r="5.5" fill="var(--fg)"/><circle cx="60" cy="64" r="2.2" fill="var(--accent)"/></svg><b>RODAR</b></div>
-<header id="top"><div id="nav" hidden><svg id="navA" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 9h-4.5v9h-5v-9H5z" fill="currentColor"/></svg><div class="nt"><b id="navD" class="num">—</b><span id="navT"></span><small id="navS"></small></div><button id="navStop" type="button" aria-label="Cancelar navegación">✕</button></div></header>
+<header id="top"><div id="nav" hidden><svg id="navA" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 9h-4.5v9h-5v-9H5z" fill="currentColor"/></svg><div class="nt"><b id="navD" class="num">—</b><span id="navT"></span><small id="navS"></small><small id="navState" role="status" aria-live="polite"></small></div><button id="navStop" type="button" aria-label="Cancelar navegación">✕</button></div></header>
 <div id="topbar" aria-hidden="true"><span id="topT"></span></div>
 <main>
   <section class="page" data-p="trip">
-    <div class="brand"><b>RODAR</b><i></i><span class="ver">v46</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <div class="brand"><b>RODAR</b><i></i><span class="ver">v47</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
     <canvas id="road" role="img" aria-label="Escena de la carretera"></canvas>
     <div class="gauge">
     <svg viewBox="0 0 300 300" aria-hidden="true">
@@ -588,7 +588,7 @@ label input,label select{border-radius:14px}
     <h3 class="gh">Ayuda</h3><label>Guía de inicio<button id="onbAgain" type="button">Ver</button></label>
     <p id="dbg3" class="note"></p>
     <p id="dbg2" class="note"></p>
-    <p id="dbg" class="cap">v46 · sin lecturas todavía</p>
+    <p id="dbg" class="cap">v47 · sin lecturas todavía</p>
   </section>
 </main>
 <nav id="tabbar" aria-label="Secciones"><i id="lens"></i><button type="button" data-p="trip" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1"/></svg><span>Viaje</span></button><button type="button" data-p="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1112 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Mapa</span></button><button type="button" data-p="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>Historial</span></button><button type="button" data-p="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Ajustes</span></button></nav>
@@ -761,7 +761,7 @@ function setPct(v, auto){
 
 function onPos(p){
   const c0 = p.coords, fl = abUpdate(c0.latitude, c0.longitude, c0.accuracy, p.timestamp), c = {latitude:fl[0], longitude:fl[1], accuracy:c0.accuracy, speed:c0.speed, heading:c0.heading, altitude:c0.altitude, altitudeAccuracy:c0.altitudeAccuracy}; LF = {lat:c.latitude, lon:c.longitude, t:Date.now()}; refreshAutoTheme(); if (LOC !== 'ok') setLoc('ok');
-  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v46 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
+  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v47 · lecturas ' + T.n + ' · ±' + Math.round(c.accuracy) + ' m · GPS ' + (c.speed == null ? 'sin dato' : (c.speed * 3.6).toFixed(1) + ' km/h');
   if (c.accuracy > 60) { $('gps').textContent = 'Señal débil (±' + Math.round(c.accuracy) + ' m). Sal a un lugar abierto.'; return; }
   const prev = T.last, dt = prev ? (p.timestamp - prev.t) / 1000 : 0;
   if (prev && dt < 0.8 && c.speed == null) return;
@@ -1220,7 +1220,7 @@ function glLoop(ts){
 }
 $('mapStyle').value = S.mapStyle || 'rodar'; $('mapStyle').onchange = e => { S.mapStyle = e.target.value; save(); if (GLM) GLM.setStyle(glStyle()); };
 $('map3d').checked = S.map3d !== false; $('map3d').onchange = e => { S.map3d = e.target.checked; save(); };
-const NAV = {on:false, dest:null, r:null, cum:[], k:0, si:0, off:0, rr:0, told:{}, pre:null, mk:null};
+const NAV = {on:false, dest:null, r:null, cum:[], k:0, si:0, off:0, rr:0, told:{}, pre:null, mk:null, recalculating:false, statusUntil:0};
 async function jfetch(url, opt, ms){
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms || 7000);
   try { const r = await fetch(url, Object.assign({signal:c.signal}, opt)); if (!r.ok) throw new Error(r.status); return await r.json(); } finally { clearTimeout(t); }
@@ -1318,23 +1318,34 @@ function navFit(pts){ try {
   G.free = Date.now() + 2800; setTimeout(() => { try { GLM.fitBounds([[a, b], [c, d]], {padding:50, duration:900, pitch:0, bearing:0}); } catch(e) {} }, 120);
 } catch(e) {} }
 function cumOf(P){ const c = [0]; for (let i = 1; i < P.length; i++) c.push(c[i - 1] + hav({latitude:P[i - 1][1], longitude:P[i - 1][0]}, {latitude:P[i][1], longitude:P[i][0]})); return c; }
+function navStatus(text, kind='', ms=0){ const el=$('navState'); if(!el)return; el.textContent=text; el.className=kind; NAV.statusUntil=ms?Date.now()+ms:0; }
 function navSet(r){ NAV.r = r; NAV.cum = cumOf(r.pts); NAV.tc = terrCum(r.pts); NAV.k = 0; NAV.si = 0; NAV.off = 0; NAV.told = {'0a':1, '0b':1}; navDraw(true); }
-function navEnd(){ NAV.on = false; NAV.r = null; NAV.pre = null; $('nav').hidden = true; $('nav').classList.remove('near'); navDraw(); }
+function navEnd(){ NAV.on = false; NAV.recalculating = false; NAV.r = null; NAV.pre = null; navStatus(''); $('nav').hidden = true; $('nav').classList.remove('near'); navDraw(); }
 function navStart(){
-  const p = NAV.pre; if (!p) return; NAV.on = true; NAV.dest = p.dest; pushRecent(p.dest); navSet(p.r); navSheet(false); $('nav').hidden = false;
+  const p = NAV.pre; if (!p) return; NAV.on = true; NAV.recalculating = false; navStatus(''); NAV.dest = p.dest; pushRecent(p.dest); navSet(p.r); navSheet(false); $('nav').hidden = false;
   say('Navegación iniciada. ' + p.r.steps[0].text); if (!T.on) start();
   go('map'); navFit(p.r.pts);
 }
 async function navReroute(lat, lon){
-  if (Date.now() - NAV.rr < 15000 || !NAV.dest) return; NAV.rr = Date.now(); NAV.off = 0; say('Te saliste de la ruta. Recalculando.');
-  try { navSet(await getRoute([lon, lat], [NAV.dest.lon, NAV.dest.lat])); } catch(e) { $('navS').textContent = 'Sin conexión: sigo con la ruta anterior'; }
+  if (NAV.recalculating || Date.now() - NAV.rr < 15000 || !NAV.dest) return false;
+  NAV.rr = Date.now(); NAV.off = 0; NAV.recalculating = true;
+  navStatus('Recalculando ruta…', 'working'); say('Te saliste de la ruta. Recalculando.');
+  try {
+    const r = await getRoute([lon, lat], [NAV.dest.lon, NAV.dest.lat]);
+    if (!NAV.on || !NAV.dest) return false;
+    navSet(r); navStatus('Ruta actualizada desde tu ubicación', 'good', 7000); return true;
+  } catch(e) {
+    if (NAV.on) navStatus('Sin conexión: sigo con la ruta anterior', 'warn', 10000);
+    $('navS').textContent = 'Sin conexión: sigo con la ruta anterior'; return false;
+  } finally { NAV.recalculating = false; }
 }
 function navUpdate(lat, lon, acc){ try {
-  if (!NAV.on || !NAV.r) return;
+  if (!NAV.on || !NAV.r || NAV.recalculating) return;
   const P = NAV.r.pts, S2 = NAV.r.steps, me = {latitude:lat, longitude:lon}; let best = NAV.k, bd = 1e9;
   for (let i = NAV.k; i < Math.min(P.length, NAV.k + 120); i++) { const d = hav(me, {latitude:P[i][1], longitude:P[i][0]}); if (d < bd) { bd = d; best = i; } }
   NAV.k = best;
-  if (bd > Math.max(40, (acc || 0) * 1.5)) { if (++NAV.off >= 3) navReroute(lat, lon); } else NAV.off = 0;
+  if (bd > Math.max(40, (acc || 0) * 1.5)) { if (++NAV.off >= 3 && !NAV.recalculating) { navReroute(lat, lon); if(NAV.recalculating)return; } } else NAV.off = 0;
+  if(NAV.statusUntil && Date.now()>NAV.statusUntil)navStatus('');
   const rem = NAV.cum[NAV.cum.length - 1] - NAV.cum[NAV.k];
   let si = S2.findIndex((s, i) => NAV.cum[s.idx] - NAV.cum[NAV.k] > -8 || i === S2.length - 1); if (si < 0) si = S2.length - 1;
   const st = S2[si], dn = Math.max(0, NAV.cum[st.idx] - NAV.cum[NAV.k]);
@@ -1881,7 +1892,7 @@ function warmOn(){
     if (T.on) return;
     const a = Math.round(p.coords.accuracy); LF = {lat:p.coords.latitude, lon:p.coords.longitude, t:Date.now()}; refreshAutoTheme(); if (LOC !== 'ok') setLoc('ok');
     $('gps').textContent = a <= 20 ? 'Señal GPS buena (±' + a + ' m). Listo para iniciar.' : (a <= 60 ? 'Señal regular' : 'Señal débil') + ' (±' + a + ' m). ' + (a <= 60 ? 'Espera un momento.' : 'Sal a un lugar abierto.');
-    $('dbg').textContent = 'v46 · en espera · ±' + a + ' m';
+    $('dbg').textContent = 'v47 · en espera · ±' + a + ' m';
     mapPos(p.coords.latitude, p.coords.longitude);
   }, e => { if (e.code === 1) setLoc('denied'); $('gps').textContent = e.code === 1 ? 'Ubicación desactivada.' : 'Buscando señal GPS…'; },
   {enableHighAccuracy:true, maximumAge:0, timeout:60000});
