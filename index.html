@@ -515,7 +515,7 @@ label input,label select{border-radius:14px}
 <div id="topbar" aria-hidden="true"><span id="topT"></span></div>
 <main>
   <section class="page" data-p="trip">
-    <div class="brand"><b>RODAR</b><i></i><span class="ver">v58</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <div class="brand"><b>RODAR</b><i></i><span class="ver">v59</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
     <canvas id="road" role="img" aria-label="Escena de la carretera"></canvas>
     <div class="gauge">
     <svg viewBox="0 0 300 300" aria-hidden="true">
@@ -651,7 +651,7 @@ function flatE(){ const a = H.filter(okTrip); if (!a.length) return S.base; cons
 const needWh = (km, asc, desc) => Math.max(0, flatE() * km + 0.35 * (asc || 0) - 0.05 * (desc || 0));
 function terrCum(P){ if (!P.length || P[0].length < 3) return null; const a = [0], d = [0]; let ref = P[0][2], sa = 0, sd = 0; for (let i = 1; i < P.length; i++) { const e = P[i][2]; if (e - ref >= 3) { sa += e - ref; ref = e; } else if (ref - e >= 3) { sd += ref - e; ref = e; } a.push(sa); d.push(sd); } return {a, d}; }
 function routeTerrain(r){ const t = terrCum(r.pts); return t ? {asc:t.a[t.a.length - 1], desc:t.d[t.d.length - 1]} : null; }
-const OFF = {tpl:null};
+const OFF = {tpl:null, style:null, scheme:'xyz'};
 const PARKS=[
  {id:'premium',name:'Premium Plaza',lat:6.228946,lon:-75.5708693,status:'Carga para patineta/bici confirmada',level:'confirmed',details:'El centro comercial publica parqueadero especial para bici o patineta: 100 celdas, gratis, con carga para vehículos eléctricos. Nico confirma que ha cargado su patineta aquí.',href:'https://maps.google.com/?cid=15670866259281919626&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',info:'https://ccpremiumplaza.com/parqueaderos/'},
  {id:'viva-envigado',name:'Viva Envigado',lat:6.1763365,lon:-75.5909199,status:'Carga para patineta/bici confirmada',level:'confirmed',details:'Nico confirma que ha cargado su patineta aquí. Viva publica 140 cupos para bici y 12 módulos de carga para patinetas y bicicletas eléctricas.',href:'https://maps.google.com/?cid=5932023194326440269&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA',info:'https://ccviva.com/buenaventura/sostenibilidad'},
@@ -812,7 +812,7 @@ function setPct(v, auto){
 
 function onPos(p){
   const c0 = p.coords, accuracy = c0.accuracy;
-  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v58 · lecturas ' + T.n + ' · ±' + (Number.isFinite(accuracy) ? Math.round(accuracy) : '—') + ' m · GPS ' + (c0.speed == null ? 'sin dato' : (c0.speed * 3.6).toFixed(1) + ' km/h');
+  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v59 · lecturas ' + T.n + ' · ±' + (Number.isFinite(accuracy) ? Math.round(accuracy) : '—') + ' m · GPS ' + (c0.speed == null ? 'sin dato' : (c0.speed * 3.6).toFixed(1) + ' km/h');
   // A weak/invalid fix must not move the marker or become a route origin.
   if (!validGpsFix(c0)) { GPS_FIX_READY = false; $('gps').textContent = Number.isFinite(accuracy) && accuracy >= 0 ? 'Señal débil (±' + Math.round(accuracy) + ' m). Espera o sal a un lugar abierto.' : 'Precisión GPS no disponible. Esperando una lectura válida.'; if (NAV.on) navStatus('Esperando una ubicación GPS más precisa', 'warn', 6000); return; }
   GPS_FIX_READY = true; const fl = abUpdate(c0.latitude, c0.longitude, accuracy, p.timestamp), c = {latitude:fl[0], longitude:fl[1], accuracy, speed:c0.speed, heading:c0.heading, altitude:c0.altitude, altitudeAccuracy:c0.altitudeAccuracy}; LF = {lat:c.latitude, lon:c.longitude, t:Date.now()}; refreshAutoTheme(); if (LOC !== 'ok') setLoc('ok');
@@ -1212,7 +1212,7 @@ function initMap(){
   loadGL(ok => { if (ok) { try { glInit(); return; } catch(e) {} } MAPINIT = false; initLeaflet(); });
 }
 function glInit(){
-  const m = GLM = new maplibregl.Map({container:'map', style:glStyle(), transformRequest:(url, type) => { if (type === 'Tile' && !OFF.tpl) { const m = url.match(/^(.*\/)(\d+)\/(\d+)\/(\d+)(\.\w+)(\?.*)?$/); if (m) OFF.tpl = m[1] + '{z}/{x}/{y}' + m[5] + (m[6] || ''); } return {url}; }, center:[-75.5812, 6.2442], zoom:15, attributionControl:{compact:true}, fadeDuration:0});
+  const m = GLM = new maplibregl.Map({container:'map', style:glStyle(), transformRequest:(url, type) => { if (type === 'Tile' && !['sat','orto'].includes(S.mapStyle || 'rodar')) { try { const u = new URL(url), q = u.pathname.match(/^(.*\/)(\d+)\/(\d+)\/(\d+)(\.[^/]+)?$/); if (q && /(^|\.)cartocdn\.com$/.test(u.hostname)) { OFF.tpl = u.origin + q[1] + '{z}/{x}/{y}' + (q[5] || '') + u.search; OFF.style = S.mapStyle || 'rodar'; OFF.scheme = 'xyz'; } } catch(e) {} } return {url}; }, center:[-75.5812, 6.2442], zoom:15, attributionControl:{compact:true}, fadeDuration:0});
   const el = document.createElement('div'); el.className = 'me'; el.innerHTML = '<b></b>';
   GM = new maplibregl.Marker({element:el, rotationAlignment:'map', pitchAlignment:'map'}).setLngLat([-75.5812, 6.2442]).addTo(m);
   m.on('style.load', () => { glLayers(); navDiag(); });
@@ -1280,7 +1280,7 @@ function glLoop(ts){
   G.pi += ((d3 ? 58 : 0) - G.pi) * kk; G.z += ((d3 ? (T.spd < 6 ? 17.6 : T.spd > 22 ? 16.4 : 17) : 16) - G.z) * kk;
   try { GLM.jumpTo({center:G.cp, bearing:d3 ? G.br : 0, pitch:G.pi, zoom:G.z, padding:{top:d3 ? Math.round($('map').clientHeight * .35) : 0, bottom:0, left:0, right:0}}); } catch(e) {}
 }
-$('mapStyle').value = S.mapStyle || 'rodar'; $('mapStyle').onchange = e => { S.mapStyle = e.target.value; save(); if (GLM) GLM.setStyle(glStyle()); };
+$('mapStyle').value = S.mapStyle || 'rodar'; $('mapStyle').onchange = e => { S.mapStyle = e.target.value; OFF.tpl = null; OFF.style = S.mapStyle; save(); if (GLM) GLM.setStyle(glStyle()); };
 $('map3d').checked = S.map3d !== false; $('map3d').onchange = e => { S.map3d = e.target.checked; save(); };
 const NAV = {on:false, dest:null, r:null, cum:[], k:0, si:0, off:0, rr:0, told:{}, pre:null, mk:null, recalculating:false, statusUntil:0};
 async function jfetch(url, opt, ms){
@@ -1670,22 +1670,42 @@ dragDismiss($('trip'), $('trip').querySelector('.sheet-top'), tripClose);
   s.addEventListener('touchend', () => { if (!on) return; on = false; s.style.transition = 'transform .25s cubic-bezier(.2,.8,.2,1)'; if (dx > 110) { s.style.transform = 'translateX(100%)'; setTimeout(() => { tripClose(); s.style.transform = ''; s.style.transition = ''; }, 240); } else { s.style.transform = ''; setTimeout(() => { s.style.transition = ''; }, 280); } }); })();
 
 
-function offInfo(extra){ const o = S.offline; $('offMsg').textContent = o ? 'Zona descargada el ' + new Date(o.t).toLocaleDateString('es-CO', {day:'numeric', month:'long'}) + ' (unos 10 km a la redonda, ' + o.n + ' piezas)' + (extra || '') + '. Usa el estilo Rodar o CARTO.' : 'Aún no has descargado ninguna zona. Descarga la de tus rutas con buena señal para que el mapa funcione sin internet.'; }
-async function offDownload(){
-  const m = $('offMsg');
-  if (!GLM) { m.textContent = 'El mapa de 3D no está listo. Ábrelo un momento y vuelve a intentar.'; return; }
-  if (!OFF.tpl) { m.textContent = 'Deja que el mapa cargue unos segundos y vuelve a intentar.'; return; }
-  if (!(navigator.serviceWorker && navigator.serviceWorker.controller)) { m.textContent = 'Cierra la app y ábrela de nuevo una vez para activar los mapas sin conexión.'; return; }
-  const k = GLM.getCenter(), c = LF ? {lat:LF.lat, lon:LF.lon} : {lat:k.lat, lon:k.lng}, dl = 10 / 111, dn = 10 / (111 * Math.cos(c.lat * Math.PI / 180)), urls = [];
-  for (let z = 9; z <= 14; z++) { const n = Math.pow(2, z), tx = lo => Math.floor((lo + 180) / 360 * n), ty = la => { const r = la * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n); };
-    for (let x = tx(c.lon - dn); x <= tx(c.lon + dn); x++) for (let y = ty(c.lat + dl); y <= ty(c.lat - dl); y++) urls.push(OFF.tpl.replace('{z}', z).replace('{x}', x).replace('{y}', y)); }
-  let ok = 0, bad = 0, i = 0; $('offGo').disabled = true;
-  const work = async () => { while (i < urls.length) { const u = urls[i++]; try { const r = await fetch(u); if (r.ok) ok++; else bad++; } catch(e) { bad++; } m.textContent = 'Descargando… ' + (ok + bad) + ' de ' + urls.length; } };
-  await Promise.all([work(), work(), work(), work()]); $('offGo').disabled = false;
-  if (ok) { S.offline = {t:Date.now(), n:ok}; save(); } offInfo(bad ? ' (' + bad + ' no se pudieron bajar)' : '');
+function offInfo(extra){ const o = S.offline; $('offMsg').textContent = o ? 'Zona descargada el ' + new Date(o.t).toLocaleDateString('es-CO', {day:'numeric', month:'long'}) + ' (' + o.n + ' mosaicos guardados, hasta zoom ' + (o.z || 14) + ')' + (extra || '') + '. Requiere espacio libre en el celular.' : 'Aún no has descargado ninguna zona. Guarda el área alrededor de tu ubicación o del centro del mapa, hasta zoom 16.'; }
+function offlineTileConfig(){
+  const st=S.mapStyle||'rodar';
+  if(st==='sat') return {tpl:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',scheme:'xyz-row-column',style:st};
+  if(st==='orto') return {tpl:'https://www.medellin.gov.co/servidormapas/rest/services/ServiciosCiudad/IMAGEN_WEBM_2024/MapServer/tile/{z}/{y}/{x}',scheme:'xyz-row-column',style:st};
+  if(OFF.tpl && OFF.style===st) return {tpl:OFF.tpl,scheme:'xyz',style:st};
+  if(!GLM) { const variant=document.documentElement.dataset.theme==='light'?'light_all':'dark_all'; return {tpl:'https://a.basemaps.cartocdn.com/'+variant+'/{z}/{x}/{y}.png',scheme:'xyz',style:st}; }
+  return null;
 }
-$('offGo').onclick = offDownload;
-$('offDel').onclick = async () => { try { await caches.delete('rodar-maps'); } catch(e) {} S.offline = null; save(); offInfo(); }; guard($('offDel'));
+async function offDownload(){
+  const m=$('offMsg');
+  if(!GLM&&!MAP){m.textContent='El mapa aún no está listo. Ábrelo un momento y vuelve a intentar.';return;}
+  if(!(navigator.serviceWorker&&navigator.serviceWorker.controller)){m.textContent='La caché sin conexión aún no está activa. Cierra Rodar, vuelve a abrirlo con internet y prueba de nuevo.';return;}
+  const cfg=offlineTileConfig();
+  if(!cfg){m.textContent='Espera a que el estilo del mapa termine de cargar y vuelve a intentar.';return;}
+  let cache; try{cache=await caches.open('rodar-maps');}catch(e){m.textContent='Este navegador no permitió abrir el almacenamiento local del mapa.';return;}
+  const k=GLM?GLM.getCenter():MAP.getCenter(), c=LF?{lat:LF.lat,lon:LF.lon}:{lat:k.lat??k[0],lon:k.lng??k[1]};
+  const dl=10/111,dn=10/(111*Math.cos(c.lat*Math.PI/180)),urls=[];
+  const tileX=(lon,z)=>Math.floor((lon+180)/360*Math.pow(2,z));
+  const tileY=(lat,z)=>{const r=lat*Math.PI/180;return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z));};
+  for(let z=9;z<=16;z++){
+    const n=Math.pow(2,z),x0=Math.max(0,tileX(c.lon-dn,z)),x1=Math.min(n-1,tileX(c.lon+dn,z));
+    const y0=Math.max(0,tileY(c.lat+dl,z)),y1=Math.min(n-1,tileY(c.lat-dl,z));
+    for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++){
+      urls.push(cfg.tpl.replace('{z}',z).replace('{x}',x).replace('{y}',y));
+    }
+  }
+  let cached=0,bad=0,i=0;$('offGo').disabled=true;m.textContent='Preparando '+urls.length+' mosaicos…';
+  const work=async()=>{while(true){const n=i++;if(n>=urls.length)return;const u=urls[n];try{const r=await fetch(u);if(r.ok){const saved=await cache.match(u);if(saved)cached++;else bad++;}else bad++;}catch(e){bad++;}if((n+1)%20===0||n+1===urls.length)m.textContent='Guardados '+cached+' de '+urls.length+' mosaicos · zoom 9–16';}};
+  try{await Promise.all([work(),work(),work(),work()]);}finally{$('offGo').disabled=false;}
+  const verify=await Promise.all(urls.map(u=>cache.match(u).then(r=>!!r).catch(()=>false)));cached=verify.filter(Boolean).length;
+  if(cached){S.offline={t:Date.now(),n:cached,z:16,style:cfg.style};save();}
+  offInfo(bad?' ('+bad+' solicitudes fallaron; '+cached+' mosaicos siguen guardados)':'');
+}
+$('offGo').onclick=offDownload;
+$('offDel').onclick=async()=>{try{await caches.delete('rodar-maps');}catch(e){}S.offline=null;save();offInfo();};guard($('offDel'));
 offInfo();
 $('autoP').value = S.autoP == null ? 5 : S.autoP; $('autoP').onchange = e => { S.autoP = Math.max(0, +e.target.value || 0); save(); };
 
@@ -2005,7 +2025,7 @@ function warmOn(){
   WARM = navigator.geolocation.watchPosition(p => {
     if (T.on) return;
     const accuracy = p.coords.accuracy, a = Number.isFinite(accuracy) && accuracy >= 0 ? Math.round(accuracy) : null;
-    $('dbg').textContent = 'v58 · en espera · ±' + (a == null ? '—' : a) + ' m';
+    $('dbg').textContent = 'v59 · en espera · ±' + (a == null ? '—' : a) + ' m';
     // Do not replace the last good location or move the map on a poor fix.
     if (!validGpsFix(p.coords)) { GPS_FIX_READY = false; $('gps').textContent = a == null ? 'Precisión GPS no disponible. Esperando una lectura válida.' : 'Señal débil (±' + a + ' m). Espera o sal a un lugar abierto.'; return; }
     LF = {lat:p.coords.latitude, lon:p.coords.longitude, t:Date.now()}; GPS_FIX_READY = true; refreshAutoTheme(); if (LOC !== 'ok') setLoc('ok');
