@@ -1,4 +1,4 @@
-const C = 'rodar-v65', MAPC = 'rodar-maps', DATAC = 'rodar-data', PROTO = 'rodar-protomaps';
+const C = 'rodar-v66', MAPC = 'rodar-maps', DATAC = 'rodar-data', PROTO = 'rodar-protomaps';
 const F = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'barlow-400.woff2', 'barlow-600.woff2', 'barlow-condensed-600.woff2', 'pmtiles.js', 'proto-style.json', 'proto-dark.json', 'proto-dark.png', 'proto-dark@2x.json', 'proto-dark@2x.png', 'proto-fonts/Noto%20Sans%20Regular/0-255.pbf', 'proto-fonts/Noto%20Sans%20Regular/256-511.pbf', 'maplibre-gl.js', 'maplibre-gl.css'];
 const MAPH = /(^|\.)(cartocdn\.com|jsdelivr\.net|arcgisonline\.com|medellin\.gov\.co)$/;
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => Promise.all(F.map(u => c.add(u).catch(() => {}))))); self.skipWaiting(); });

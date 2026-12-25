@@ -553,6 +553,16 @@ label input,label select{border-radius:14px}
 [data-p="set"] .set-card #themeMode{max-width:54%}
 @media(max-width:350px){[data-p="set"] .set-card{padding:13px 12px}[data-p="set"] .set-card label{font-size:.84rem}}
 
+
+/* v66: selector de estilo del mapa más sereno; foco visible pero discreto. */
+#mapStyle{appearance:none;-webkit-appearance:none;background-color:var(--card2);border:1px solid rgba(255,255,255,.13)!important;border-radius:12px!important;padding:9px 32px 9px 12px!important;color:var(--fg)!important;text-align:left!important;text-align-last:left!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23a3aab2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;box-shadow:none!important;transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}
+#mapStyle:hover{border-color:rgba(255,255,255,.22)!important}
+#mapStyle:focus{outline:none!important;border-color:rgba(255,122,26,.52)!important;box-shadow:0 0 0 2px rgba(255,122,26,.12)!important}
+#mapStyle:focus-visible{outline:2px solid rgba(255,122,26,.52)!important;outline-offset:2px;box-shadow:0 0 0 4px rgba(255,122,26,.10)!important}
+:root[data-theme="light"] #mapStyle{background-color:var(--card2);border-color:rgba(20,24,30,.13)!important}
+:root[data-theme="light"] #mapStyle:hover{border-color:rgba(20,24,30,.23)!important}
+:root[data-theme="light"] #mapStyle:focus{border-color:rgba(184,74,5,.56)!important;box-shadow:0 0 0 2px rgba(184,74,5,.12)!important}
+
 </style>
 </head>
 <body data-page="trip">
@@ -561,7 +571,7 @@ label input,label select{border-radius:14px}
 <div id="topbar" aria-hidden="true"><span id="topT"></span></div>
 <main>
   <section class="page" data-p="trip">
-    <div class="brand"><b>RODAR</b><i></i><span class="ver">v65</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <div class="brand"><b>RODAR</b><i></i><span class="ver">v66</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
     <canvas id="road" role="img" aria-label="Escena de la carretera"></canvas>
     <div class="gauge">
     <svg viewBox="0 0 300 300" aria-hidden="true">
