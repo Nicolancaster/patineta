@@ -1255,16 +1255,17 @@ function initMap(){
   const proto=S.mapStyle==='protomaps';
   if (S.gl === false&&!proto) return initLeaflet();
   MAPINIT = true;
-  const start=prepared=>loadGL(ok=>{if(ok){try{glInit(prepared);return;}catch(e){if(proto){MAPINIT=false;$('protoMsg').textContent=e.message;return;}}}MAPINIT=false;if(proto){$('protoMsg').textContent='Protomaps necesita MapLibre y conexión inicial para cargar los recursos.';return;}initLeaflet();});
+  const start=prepared=>loadGL(ok=>{if(ok){try{console.error('RODAR_DIAG_START',!!prepared);glInit(prepared);return;}catch(e){console.error('RODAR_INIT_ERROR',String(e.stack||e));if(proto){MAPINIT=false;$('protoMsg').textContent=e.message;return;}}}MAPINIT=false;if(proto){$('protoMsg').textContent='Protomaps necesita MapLibre y conexión inicial para cargar los recursos.';return;}initLeaflet();});
   if(proto)loadGL(ok=>{if(!ok){MAPINIT=false;$('protoMsg').textContent='No se pudo cargar MapLibre.';return;}protoPrepare().then(start).catch(e=>{MAPINIT=false;$('protoMsg').textContent=e.message;});});else start(null);
 }
 function glInit(preparedStyle){
+  console.error('RODAR_DIAG_MAP_CONSTRUCTOR',!!preparedStyle);
   const m = GLM = new maplibregl.Map({container:'map', style:preparedStyle||glStyle(), transformRequest:(url, type) => { if (type === 'Tile' && !['sat','orto'].includes(S.mapStyle || 'rodar')) { try { const u = new URL(url), q = u.pathname.match(/^(.*\/)(\d+)\/(\d+)\/(\d+)(\.[^/]+)?$/); if (q && /(^|\.)cartocdn\.com$/.test(u.hostname)) { OFF.tpl = u.origin + q[1] + '{z}/{x}/{y}' + (q[5] || '') + u.search; OFF.style = S.mapStyle || 'rodar'; OFF.scheme = 'xyz'; } } catch(e) {} } return {url}; }, center:[-75.5812, 6.2442], zoom:15, attributionControl:{compact:true}, fadeDuration:0});
   const el = document.createElement('div'); el.className = 'me'; el.innerHTML = '<b></b>';
   GM = new maplibregl.Marker({element:el, rotationAlignment:'map', pitchAlignment:'map'}).setLngLat([-75.5812, 6.2442]).addTo(m);
   m.on('style.load', () => { glLayers(); navDiag(); });
   m.on('error', e => { console.error('RODAR_PROTO_ERROR', String(e.error && (e.error.stack||e.error.message)||e.error)); });
-  m.on('idle', () => { try { const got=m.queryRenderedFeatures({layers:['roads_minor','roads_major','buildings']}); const div=document.getElementById('map');div.setAttribute('data-diagnostic','style='+JSON.stringify(m.getStyle().sources.protomaps||{})+' zoom='+m.getZoom()+' center='+JSON.stringify(m.getCenter())+' features='+got.length+' loaded='+m.areTilesLoaded()); console.log('RODAR_DIAG',div.getAttribute('data-diagnostic')); } catch(err) { console.error('RODAR_DIAG_ERROR',String(err));} });
+  m.on('idle', () => { console.error('RODAR_DIAG_IDLE'); try { const got=m.queryRenderedFeatures({layers:['roads_minor','roads_major','buildings']}); const div=document.getElementById('map');div.setAttribute('data-diagnostic','style='+JSON.stringify(m.getStyle().sources.protomaps||{})+' zoom='+m.getZoom()+' center='+JSON.stringify(m.getCenter())+' features='+got.length+' loaded='+m.areTilesLoaded()); console.error('RODAR_DIAG',div.getAttribute('data-diagnostic')); } catch(err) { console.error('RODAR_DIAG_ERROR',String(err));} });
   m.on('load', () => { const a = document.querySelector('.maplibregl-ctrl-attrib'); if (a) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } });
   m.on('dragstart', userMovedMap);
   ['zoomstart','rotatestart','pitchstart'].forEach(type => m.on(type, e => { if (e.originalEvent) userMovedMap(); }));
@@ -2111,7 +2112,7 @@ $('roadOn').checked = S.road !== false;
 $('roadOn').onchange = e => { S.road = e.target.checked; save(); if (T.id) { document.body.classList.toggle('road-on', S.road); RD.mode = T.on ? 'ride' : 'rest'; if (S.road) roadStart(); } };
 function go(pg){
   document.body.dataset.page = pg; $('topT').textContent = ({hist:'Historial', set:'Ajustes'})[pg] || ''; $('tabbar').style.setProperty('--i', ['trip', 'map', 'hist', 'set'].indexOf(pg)); document.querySelectorAll('#tabbar button').forEach(b => { b.classList.toggle('on', b.dataset.p === pg); b.setAttribute('aria-current', b.dataset.p === pg ? 'page' : 'false'); }); window.scrollTo(0, 0); scrollTick();
-  if (pg === 'map') { roadConnect(); setTimeout(()=>{roadConnect();roadSchedule();if(S.roadSignals&&!ROAD_LAYERS.signals)roadLoad(false);},1000); $('recBtn').hidden = G.follow || !(LF || T.last); if (GLM) glTrack(); else if (MAP && LF) mapPos(LF.lat, LF.lon); if (CIC.on && !CIC.asked) { CIC.asked = true; cicLoad(); } if (G.tgt) G.pos = G.tgt.slice(); setTimeout(() => { try { if (GLM) GLM.resize(); if (MAP) MAP.invalidateSize(); } catch(e) {} glWake(); }, 60); }
+  if (pg === 'map') { if(GLM) console.error('RODAR_DIAG_VISIBLE',JSON.stringify({style:GLM.getStyle(),loaded:GLM.areTilesLoaded(),size:[GLM.getCanvas().width,GLM.getCanvas().height]})); roadConnect(); setTimeout(()=>{roadConnect();roadSchedule();if(S.roadSignals&&!ROAD_LAYERS.signals)roadLoad(false);},1000); $('recBtn').hidden = G.follow || !(LF || T.last); if (GLM) glTrack(); else if (MAP && LF) mapPos(LF.lat, LF.lon); if (CIC.on && !CIC.asked) { CIC.asked = true; cicLoad(); } if (G.tgt) G.pos = G.tgt.slice(); setTimeout(() => { try { if (GLM) GLM.resize(); if (MAP) MAP.invalidateSize(); } catch(e) {} glWake(); }, 60); }
   if (pg === 'trip' && S.road !== false && document.body.classList.contains('road-on')) roadStart();
 }
 document.querySelectorAll('#tabbar button').forEach(b => b.onclick = () => { if (document.body.dataset.page === b.dataset.p) window.scrollTo({top:0, behavior:'smooth'}); else go(b.dataset.p); });
