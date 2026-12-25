@@ -533,6 +533,26 @@ label input,label select{border-radius:14px}
 .road-popup .maplibregl-popup-close-button,.road-popup .leaflet-popup-close-button{color:#30343a;background:transparent;border:0;font-size:22px;line-height:1}
 .road-popup .maplibregl-popup-close-button:hover,.road-popup .leaflet-popup-close-button:hover{color:#111;background:#eceff1}
 
+
+/* v65: Ajustes agrupados; sin cambios a viaje, mapa o barra. */
+[data-p="set"] .set-intro{font-size:.9rem;color:var(--mut);margin:0 0 14px}
+[data-p="set"] .set-filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 0 16px;padding-bottom:2px}
+[data-p="set"] .set-filters::-webkit-scrollbar{display:none}
+[data-p="set"] .set-filters button{white-space:nowrap;flex:none;min-height:42px;padding:8px 14px;border:1px solid var(--line);border-radius:24px;background:var(--card2);font-size:.82rem;font-weight:600}
+[data-p="set"] .set-filters button.on{background:var(--accent);color:var(--onacc);border-color:var(--accent)}
+[data-p="set"] .set-card{background:var(--card);border:1px solid var(--line);border-radius:19px;padding:15px 16px;margin:0 0 13px;box-shadow:0 5px 18px #0002}
+[data-p="set"] .set-card[hidden]{display:none}
+[data-p="set"] .set-card .gh{margin:0 0 8px;color:var(--accent);font:700 .76rem/1.3 var(--sans);letter-spacing:.1em;text-transform:uppercase}
+[data-p="set"] .set-card .grp{margin:0;background:transparent;border:0;box-shadow:none;border-radius:0}
+[data-p="set"] .set-card label{background:transparent;gap:12px;border-bottom:1px solid var(--line);padding:11px 0;min-height:48px}
+[data-p="set"] .set-card label:last-child{border-bottom:0}
+[data-p="set"] .set-card .note,[data-p="set"] .set-card .cap{line-height:1.5;margin:10px 0 3px;color:var(--mut);font-size:.8rem}
+[data-p="set"] .set-card .more{margin:10px 0}
+[data-p="set"] .set-card .grp button{margin:5px 0}
+[data-p="set"] .set-card input:not([type=checkbox]):not([type=range]),[data-p="set"] .set-card select{max-width:52%;min-width:0}
+[data-p="set"] .set-card #themeMode{max-width:54%}
+@media(max-width:350px){[data-p="set"] .set-card{padding:13px 12px}[data-p="set"] .set-card label{font-size:.84rem}}
+
 </style>
 </head>
 <body data-page="trip">
@@ -541,7 +561,7 @@ label input,label select{border-radius:14px}
 <div id="topbar" aria-hidden="true"><span id="topT"></span></div>
 <main>
   <section class="page" data-p="trip">
-    <div class="brand"><b>RODAR</b><i></i><span class="ver">v64</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <div class="brand"><b>RODAR</b><i></i><span class="ver">v65</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
     <canvas id="road" role="img" aria-label="Escena de la carretera"></canvas>
     <div class="gauge">
     <svg viewBox="0 0 300 300" aria-hidden="true">
@@ -620,7 +640,7 @@ label input,label select{border-radius:14px}
     <h3 class="gh">Navegación</h3><label>Intentar incorporar ciclorrutas (Medellín)<input id="safeRoute" type="checkbox" checked style="width:auto"></label><p class="note">Requiere clave de OpenRouteService y datos ciclistas cargados de Medellín. Rodar intenta pasar por un tramo mapeado y comprueba que la ruta lo siga; puede añadir distancia. Si no encuentra conexión viable, conserva la ruta normal para bicicleta. Los datos pueden estar incompletos y no garantizan seguridad.</p><label>Clave de OpenRouteService<input id="orsKey" type="password" autocomplete="off" style="width:150px"></label>
     <p class="note">Sirve para buscar destinos y calcular rutas más rápido. Se guarda solo en este celular. Sin clave, la app usa servidores de respaldo, más lentos. Se obtiene gratis en openrouteservice.org.</p>
     <h3 class="gh">Viaje</h3><label>Pausar si estás detenido (min, 0 = nunca)<input id="autoP" type="number" inputmode="numeric" min="0" style="width:90px"></label>
-    <h3 class="gh">Mapa</h3><label>Estilo del mapa<select id="mapStyle" style="width:150px"><option value="rodar">Rodar (grafito y naranja)</option><option value="dark">CARTO oscuro 3D</option><option value="sat">Satélite Esri</option><option value="orto">Ortofoto Medellín (prueba)</option><option value="protomaps">Protomaps Medellín offline</option><option value="light">Claro 3D</option></select></label><label>Vista inclinada al rodar<input id="map3d" type="checkbox" checked style="width:auto"></label>
+    <h3 class="gh">Mapa</h3><label>Estilo del mapa<select id="mapStyle" style="width:150px"><option value="rodar">Rodar (grafito y naranja)</option><option value="dark">CARTO oscuro 3D</option><option value="sat">Satélite Esri</option><option value="orto">Ortofoto Medellín</option><option value="protomaps">Protomaps Medellín offline</option><option value="light">Claro 3D</option></select></label><label>Vista inclinada al rodar<input id="map3d" type="checkbox" checked style="width:auto"></label>
     <h3 class="gh">Pantalla</h3><label>Vista de carretera al iniciar<input id="roadOn" type="checkbox" checked style="width:auto"></label><label>Mostrar mapa<input id="mapOn" type="checkbox" checked style="width:auto"></label><label>Vibración háptica<input id="hapOn" type="checkbox" checked style="width:auto"></label><label>Tema<select id="themeMode"><option value="auto">Automático (día y noche)</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></label><p id="themeInfo" class="note">Automático: cambia con el ciclo del día; si no hay ubicación, usa un horario local de respaldo.</p>
     <p class="note">El consumo inicial es solo un punto de partida: a medida que ruedas, Rodar lo cambia por tu consumo real de los últimos 3 km. Ajusta el % en las paradas, no en marcha.</p>
     <p id="consumptionQuality" class="note" aria-live="polite"></p>
@@ -1613,6 +1633,26 @@ setInterval(() => { if (G.follow || !(LF || T.last) || document.body.dataset.pag
   const pv = notes.find(x => /^Privacidad:/.test(x.textContent.trim())); if (pv) { const d = document.createElement('details'); d.className = 'more'; d.innerHTML = '<summary>Privacidad y datos</summary>'; pv.before(d); d.appendChild(pv); }
   const dg = document.createElement('details'); dg.className = 'more'; dg.innerHTML = '<summary>Diagnóstico</summary>'; $('dbg3').before(dg); ['dbg3', 'dbg2', 'dbg'].forEach(id => dg.appendChild($(id)));
 })();
+
+/* Agrupa lo que ya existe, sin reemplazar controles ni sus manejadores. */
+(function(){
+ const sec=document.querySelector('[data-p="set"]'); if(!sec)return;
+ const tabs=document.createElement('div'); tabs.className='set-filters';tabs.setAttribute('aria-label','Categorías de ajustes');
+ const intro=document.createElement('p');intro.className='set-intro';intro.textContent='Opciones organizadas para encontrarlas más fácil.';
+ const items=[['Todo','all'],['Batería','battery'],['Avisos','voice'],['Navegación','nav'],['Mapa y pantalla','map'],['Datos y ayuda','other']];
+ const groups={'Batería':'battery','Avisos y voz':'voice','Navegación':'nav','Viaje':'nav','Mapa':'map','Pantalla':'map','Ayuda':'other'};
+ const kids=[...sec.children];let card=null;
+ kids.forEach(el=>{
+  if(el.classList.contains('gh')){const name=el.textContent.trim();card=document.createElement('section');card.className='set-card';card.dataset.group=groups[name]||'other';el.before(card);card.append(el);}
+  else if(card)card.append(el);
+ });
+ sec.querySelector('.ph').after(intro);intro.after(tabs);
+ const cards=[...sec.querySelectorAll('.set-card')];
+ const privacy=[...sec.querySelectorAll('details.more')].find(d=>d.querySelector('summary')?.textContent.trim()==='Privacidad y datos');
+ const other=cards.find(c=>c.dataset.group==='other');if(privacy&&other)other.prepend(privacy);
+ items.forEach(([name,key])=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.setAttribute('aria-pressed',String(key==='all'));if(key==='all')b.className='on';b.onclick=()=>{[...tabs.children].forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false')});b.classList.add('on');b.setAttribute('aria-pressed','true');cards.forEach(c=>{c.hidden=key!=='all'&&c.dataset.group!==key});};tabs.append(b);});
+})();
+
 dragDismiss($('navsheet'), $('navsheet').querySelector('.sheet-top'), () => navSheet(false));
 let HP = null;
 function haptic(){ if (S.haptics === false) return; try { if (!HP) { HP = document.createElement('input'); HP.type = 'checkbox'; HP.setAttribute('switch', ''); HP.setAttribute('aria-hidden', 'true'); HP.tabIndex = -1; HP.style.cssText = 'position:fixed;left:-100px;top:-100px;opacity:0;pointer-events:none'; document.body.appendChild(HP); } HP.click(); } catch(e) {} }
