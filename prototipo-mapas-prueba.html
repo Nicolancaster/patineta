@@ -1216,7 +1216,7 @@ async function protoPrepare(){
   const archive=new pmtiles.PMTiles(src);const header=await archive.getHeader();if(header.tileType!==pmtiles.TileType.Mvt||header.maxZoom<14||header.minLon>-75.43||header.maxLon<-75.72||header.minLat>6.15||header.maxLat<6.38)throw Error('El archivo no coincide con el mapa de Medellín o está incompleto. Descárgalo de nuevo.');if(!PROTO_PROTOCOL){PROTO_PROTOCOL=new pmtiles.Protocol();PROTO_PROTOCOL.add(archive);maplibregl.addProtocol('pmtiles',PROTO_PROTOCOL.tile);}
   if(!PROTO_STYLE){const r=await fetch('proto-style.json');if(!r.ok)throw Error('No se pudo leer el estilo del mapa offline.');PROTO_STYLE=await r.json();}
   PROTO_STYLE.sources.protomaps.url='pmtiles://'+PROTO_KEY;
-  PROTO_STYLE.glyphs=new URL('proto-glyph-',location.href).href+'{range}.pbf';
+  PROTO_STYLE.glyphs=new URL('proto-glyph-',location.href).href+'{range}.pbf?font={fontstack}';
   PROTO_STYLE.sprite=new URL('proto-dark',location.href).href;
   PROTO_READY=true;return PROTO_STYLE;
 }
