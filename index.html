@@ -507,6 +507,15 @@ label input,label select{border-radius:14px}
 }
 @media(prefers-reduced-motion:reduce){#tabbar,#tabbar button,#lens{transition:none!important}}
 
+
+#driveOpen{width:100%;margin:8px 0 4px;background:var(--card);border:1px solid var(--line);color:var(--fg);font-weight:600}
+#driveView[hidden]{display:none!important}#driveView{position:fixed;inset:0;z-index:5000;background:var(--bg);color:var(--fg);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 18px) 20px calc(env(safe-area-inset-bottom,0px) + 20px)}
+.driveInner{max-width:520px;margin:auto}.driveHead{display:flex;align-items:center;justify-content:space-between;gap:12px}.driveHead b{letter-spacing:.16em;font:600 1.25rem var(--cond)}.driveHead button{padding:10px 14px}
+.driveSpeed{text-align:center;padding:3vh 0 2vh}.driveSpeed small{display:block;color:var(--mut);letter-spacing:.13em}.driveSpeed strong{display:block;font:600 clamp(6rem,30vw,10rem)/.95 var(--cond);font-variant-numeric:tabular-nums}.driveSpeed strong.over{color:var(--bad)}
+.driveLimit{text-align:center;color:var(--mut);font-size:.88rem}.driveNext{margin-top:14px;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--line)}.driveNext small{display:block;color:var(--mut);margin-bottom:4px}.driveNext b{font-size:1.15rem;overflow-wrap:anywhere}.driveNext p{margin:4px 0 0;color:var(--mut);font-size:.85rem}
+.driveMetrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.driveMetrics div{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:10px 12px}.driveMetrics span{display:block;color:var(--mut);font-size:.75rem}.driveMetrics b{font:600 1.45rem var(--cond)}
+.driveActions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.driveActions button{min-height:48px}.driveNote{text-align:center;color:var(--mut);font-size:.74rem;margin:10px 0}.driveActions #drivePause{background:var(--accent);color:var(--onacc);font-weight:600}
+
 </style>
 </head>
 <body data-page="trip">
@@ -515,7 +524,8 @@ label input,label select{border-radius:14px}
 <div id="topbar" aria-hidden="true"><span id="topT"></span></div>
 <main>
   <section class="page" data-p="trip">
-    <div class="brand"><b>RODAR</b><i></i><span class="ver">v59</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <div class="brand"><b>RODAR</b><i></i><span class="ver">v60</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <button id="driveOpen" type="button">Modo de manejo · vista simple</button>
     <canvas id="road" role="img" aria-label="Escena de la carretera"></canvas>
     <div class="gauge">
     <svg viewBox="0 0 300 300" aria-hidden="true">
@@ -607,6 +617,17 @@ label input,label select{border-radius:14px}
     <p id="dbg" class="cap">v49 · sin lecturas todavía</p>
   </section>
 </main>
+
+<section id="driveView" hidden aria-label="Modo de manejo"><div class="driveInner">
+ <div class="driveHead"><b>RODAR · MANEJO</b><button type="button" id="driveClose">Salir</button></div>
+ <div class="driveSpeed"><small>VELOCIDAD GPS · KM/H</small><strong id="driveSpeed">—</strong></div>
+ <div class="driveLimit" id="driveLimit">Sin alerta configurada</div>
+ <div class="driveNext"><small>PRÓXIMA INDICACIÓN</small><b id="driveNav">Sin navegación activa</b><p id="driveNavDetail">Configura la ruta antes de salir.</p></div>
+ <div class="driveMetrics"><div><span>Distancia</span><b id="driveDist">0 km</b></div><div><span>Tiempo rodando</span><b id="driveTime">0:00</b></div><div><span>Velocidad media</span><b id="driveAvg">—</b></div><div><span>Velocidad máxima</span><b id="driveMax">—</b></div></div>
+ <div class="driveActions"><button id="drivePause" type="button">Iniciar viaje</button><button id="driveMap" type="button">Ver mapa</button><button id="driveFinish" type="button">Finalizar viaje</button><button id="driveExit" type="button">Volver al viaje</button></div>
+ <p class="driveNote">GPS aproximado. Detente antes de usar la pantalla.</p>
+</div></section>
+
 <nav id="tabbar" aria-label="Secciones"><i id="lens"></i><button type="button" data-p="trip" class="on" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17a8 8 0 1116 0"/><path d="M12 17l4-6"/><circle cx="12" cy="17" r="1"/></svg><span>Viaje</span></button><button type="button" data-p="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1112 0c0 4.8-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg><span>Mapa</span></button><button type="button" data-p="hist"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg><span>Historial</span></button><button type="button" data-p="set"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Ajustes</span></button></nav>
 <div id="navsheet" class="sheet" hidden><div class="sheet-in"><div class="sheet-top"><div class="sheet-h"><h2>¿A dónde vamos?</h2><button id="navX" type="button">Cerrar</button></div><input id="q" type="search" placeholder="Busca un lugar o una dirección" autocomplete="off"></div>
   <div id="nres" class="rl"></div><div id="rprev" class="card" hidden></div><p id="navmsg" class="note"></p></div></div>
@@ -812,7 +833,7 @@ function setPct(v, auto){
 
 function onPos(p){
   const c0 = p.coords, accuracy = c0.accuracy;
-  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v59 · lecturas ' + T.n + ' · ±' + (Number.isFinite(accuracy) ? Math.round(accuracy) : '—') + ' m · GPS ' + (c0.speed == null ? 'sin dato' : (c0.speed * 3.6).toFixed(1) + ' km/h');
+  T.n = (T.n || 0) + 1; $('dbg').textContent = 'v60 · lecturas ' + T.n + ' · ±' + (Number.isFinite(accuracy) ? Math.round(accuracy) : '—') + ' m · GPS ' + (c0.speed == null ? 'sin dato' : (c0.speed * 3.6).toFixed(1) + ' km/h');
   // A weak/invalid fix must not move the marker or become a route origin.
   if (!validGpsFix(c0)) { GPS_FIX_READY = false; $('gps').textContent = Number.isFinite(accuracy) && accuracy >= 0 ? 'Señal débil (±' + Math.round(accuracy) + ' m). Espera o sal a un lugar abierto.' : 'Precisión GPS no disponible. Esperando una lectura válida.'; if (NAV.on) navStatus('Esperando una ubicación GPS más precisa', 'warn', 6000); return; }
   GPS_FIX_READY = true; const fl = abUpdate(c0.latitude, c0.longitude, accuracy, p.timestamp), c = {latitude:fl[0], longitude:fl[1], accuracy, speed:c0.speed, heading:c0.heading, altitude:c0.altitude, altitudeAccuracy:c0.altitudeAccuracy}; LF = {lat:c.latitude, lon:c.longitude, t:Date.now()}; refreshAutoTheme(); if (LOC !== 'ok') setLoc('ok');
@@ -1430,7 +1451,7 @@ function navStatus(text, kind='', ms=0){ const el=$('navState'); if(!el)return; 
 function navSet(r){ NAV.r = r; NAV.cum = cumOf(r.pts); NAV.tc = terrCum(r.pts); NAV.k = 0; NAV.si = 0; NAV.off = 0; NAV.told = {'0a':1, '0b':1}; navDraw(true); }
 function navEnd(){ NAV.on = false; NAV.recalculating = false; NAV.r = null; NAV.pre = null; navStatus(''); $('nav').hidden = true; $('nav').classList.remove('near'); navDraw(); }
 function navStart(){
-  const p = NAV.pre; if (!p) return; NAV.on = true; NAV.recalculating = false; navStatus(''); NAV.dest = p.dest; pushRecent(p.dest); navSet(p.r); navSheet(false); $('nav').hidden = false;
+  const p = NAV.pre; if (!p) return; $('navD').textContent='—'; $('navT').textContent=''; $('navS').textContent=''; NAV.on = true; NAV.recalculating = false; navStatus(''); NAV.dest = p.dest; pushRecent(p.dest); navSet(p.r); navSheet(false); $('nav').hidden = false;
   say('Navegación iniciada. ' + p.r.steps[0].text); if (!T.on) start();
   go('map'); navFit(p.r.pts);
 }
@@ -2025,7 +2046,7 @@ function warmOn(){
   WARM = navigator.geolocation.watchPosition(p => {
     if (T.on) return;
     const accuracy = p.coords.accuracy, a = Number.isFinite(accuracy) && accuracy >= 0 ? Math.round(accuracy) : null;
-    $('dbg').textContent = 'v59 · en espera · ±' + (a == null ? '—' : a) + ' m';
+    $('dbg').textContent = 'v60 · en espera · ±' + (a == null ? '—' : a) + ' m';
     // Do not replace the last good location or move the map on a poor fix.
     if (!validGpsFix(p.coords)) { GPS_FIX_READY = false; $('gps').textContent = a == null ? 'Precisión GPS no disponible. Esperando una lectura válida.' : 'Señal débil (±' + a + ' m). Espera o sal a un lugar abierto.'; return; }
     LF = {lat:p.coords.latitude, lon:p.coords.longitude, t:Date.now()}; GPS_FIX_READY = true; refreshAutoTheme(); if (LOC !== 'ok') setLoc('ok');
@@ -2045,6 +2066,29 @@ setInterval(() => {
   const lim = (S.autoP == null ? 5 : S.autoP) * 60000;
   if (T.on && lim && T.still && Date.now() - T.still > lim) { T.still = 0; say('Pausé el viaje porque llevas ' + (lim >= 60000 ? Math.round(lim / 60000) + ' minutos' : 'un momento') + ' detenido.'); pause(); }
 }, 1000);
+
+function driveRefresh(){
+ const view=$('driveView');if(view.hidden)return;
+ const fresh=T.on && GPS_FIX_READY && T.last && Date.now()-T.last.t<10000;
+ $('driveSpeed').textContent=fresh?nf(Math.max(0,T.spd),1):'—';
+ $('driveSpeed').classList.toggle('over',!!(fresh && S.vLim>0 && T.spd>S.vLim));
+ $('driveLimit').textContent=S.vLim>0?'Tu alerta: '+S.vLim+' km/h · no es el límite de la vía':'Sin alerta de velocidad configurada';
+ $('driveDist').textContent=nf(T.dist/1000,2)+' km';$('driveTime').textContent=fmtDur(T.mov);
+ $('driveAvg').textContent=T.mov>0?nf(T.dist/T.mov*3.6,1)+' km/h':'—';$('driveMax').textContent=T.id?nf(T.max,1)+' km/h':'—';
+ $('drivePause').textContent=T.on?'Pausar':T.id?'Reanudar':'Iniciar viaje';
+ if(NAV.on&&NAV.r){const d=$('navD').textContent,t=$('navT').textContent;
+   $('driveNav').textContent=t?((d&&d!=='—'?d+' · ':'')+t):'Esperando ubicación para la indicación';
+   $('driveNavDetail').textContent=$('navState').textContent||(!fresh?'Esperando señal GPS precisa':$('navS').textContent||'Sigue las indicaciones con precaución.');
+ }else{$('driveNav').textContent='Sin navegación activa';$('driveNavDetail').textContent='Configura la ruta antes de salir.';}
+}
+function driveClose(){ $('driveView').hidden=true;document.body.style.overflow=''; }
+$('driveOpen').onclick=()=>{ $('driveView').hidden=false;document.body.style.overflow='hidden';driveRefresh(); };
+$('driveClose').onclick=driveClose;$('driveExit').onclick=driveClose;
+$('drivePause').onclick=()=>{ if(RECOVERY_PENDING)driveClose(); $('go').click();setTimeout(driveRefresh,120); };
+$('driveMap').onclick=()=>{driveClose();go('map');};
+$('driveFinish').onclick=()=>{driveClose();$('fin').click();};
+setInterval(driveRefresh,500);
+
 renderHist();
 render();
 if (RECOVERY_PENDING && recoveryData) {
