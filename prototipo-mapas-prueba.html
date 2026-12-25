@@ -1212,7 +1212,7 @@ async function protoPrepare(){
   const c=await caches.open(PROTO_CACHE),u=new URL('medellin.pmtiles',location.href),saved=await c.match(u.href);
   if(!saved)throw Error('Primero descarga el mapa de Medellín en Ajustes → Mapa.');
   const blob=await saved.blob();if(blob.size!==10877679)throw Error('La descarga del mapa está incompleta. Descárgala de nuevo.');
-  const src={getKey:()=>PROTO_KEY,getBytes:async(offset,length)=>({data:await blob.slice(offset,offset+length).arrayBuffer()})};
+  const src={getKey:()=>PROTO_KEY,getBytes:async(offset,length)=>{console.log('RODAR_READ',offset,length);return {data:await blob.slice(offset,offset+length).arrayBuffer()}}};
   const archive=new pmtiles.PMTiles(src);const header=await archive.getHeader();if(header.tileType!==pmtiles.TileType.Mvt||header.maxZoom<14||header.minLon>-75.43||header.maxLon<-75.72||header.minLat>6.15||header.maxLat<6.38)throw Error('El archivo no coincide con el mapa de Medellín o está incompleto. Descárgalo de nuevo.');if(!PROTO_PROTOCOL){PROTO_PROTOCOL=new pmtiles.Protocol();PROTO_PROTOCOL.add(archive);maplibregl.addProtocol('pmtiles',PROTO_PROTOCOL.tile);}
   if(!PROTO_STYLE){const r=await fetch('proto-style.json');if(!r.ok)throw Error('No se pudo leer el estilo del mapa offline.');PROTO_STYLE=await r.json();}
   PROTO_STYLE.sources.protomaps.url='pmtiles://'+PROTO_KEY;
@@ -1263,6 +1263,8 @@ function glInit(preparedStyle){
   const el = document.createElement('div'); el.className = 'me'; el.innerHTML = '<b></b>';
   GM = new maplibregl.Marker({element:el, rotationAlignment:'map', pitchAlignment:'map'}).setLngLat([-75.5812, 6.2442]).addTo(m);
   m.on('style.load', () => { glLayers(); navDiag(); });
+  m.on('error', e => { console.error('RODAR_PROTO_ERROR', String(e.error && (e.error.stack||e.error.message)||e.error)); });
+  m.on('idle', () => { try { const got=m.queryRenderedFeatures({layers:['roads_minor','roads_major','buildings']}); const div=document.getElementById('map');div.setAttribute('data-diagnostic','style='+JSON.stringify(m.getStyle().sources.protomaps||{})+' zoom='+m.getZoom()+' center='+JSON.stringify(m.getCenter())+' features='+got.length+' loaded='+m.areTilesLoaded()); console.log('RODAR_DIAG',div.getAttribute('data-diagnostic')); } catch(err) { console.error('RODAR_DIAG_ERROR',String(err));} });
   m.on('load', () => { const a = document.querySelector('.maplibregl-ctrl-attrib'); if (a) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } });
   m.on('dragstart', userMovedMap);
   ['zoomstart','rotatestart','pitchstart'].forEach(type => m.on(type, e => { if (e.originalEvent) userMovedMap(); }));
