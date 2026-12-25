@@ -1649,6 +1649,8 @@ setInterval(() => { if (G.follow || !(LF || T.last) || document.body.dataset.pag
  });
  sec.querySelector('.ph').after(intro);intro.after(tabs);
  const cards=[...sec.querySelectorAll('.set-card')];
+ const privacy=[...sec.querySelectorAll('details.more')].find(d=>d.querySelector('summary')?.textContent.trim()==='Privacidad y datos');
+ const other=cards.find(c=>c.dataset.group==='other');if(privacy&&other)other.prepend(privacy);
  items.forEach(([name,key])=>{const b=document.createElement('button');b.type='button';b.textContent=name;b.setAttribute('aria-pressed',String(key==='all'));if(key==='all')b.className='on';b.onclick=()=>{[...tabs.children].forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false')});b.classList.add('on');b.setAttribute('aria-pressed','true');cards.forEach(c=>{c.hidden=key!=='all'&&c.dataset.group!==key});};tabs.append(b);});
 })();
 
