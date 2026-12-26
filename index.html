@@ -563,6 +563,8 @@ label input,label select{border-radius:14px}
 :root[data-theme="light"] #mapStyle:hover{border-color:rgba(20,24,30,.23)!important}
 :root[data-theme="light"] #mapStyle:focus{border-color:rgba(184,74,5,.56)!important;box-shadow:0 0 0 2px rgba(184,74,5,.12)!important}
 
+
+.history-credit{margin:4px 2px 0;text-align:left;font:10px/1.35 system-ui,sans-serif;color:var(--mut)}
 </style>
 </head>
 <body data-page="trip">
@@ -571,7 +573,7 @@ label input,label select{border-radius:14px}
 <div id="topbar" aria-hidden="true"><span id="topT"></span></div>
 <main>
   <section class="page" data-p="trip">
-    <div class="brand"><b>RODAR</b><i></i><span class="ver">v66</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
+    <div class="brand"><b>RODAR</b><i></i><span class="ver">v67</span><button id="moreBtn" class="ibtn" type="button" aria-label="Más acciones"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="12" r="1.7"/></svg></button></div>
     <canvas id="road" role="img" aria-label="Escena de la carretera"></canvas>
     <div class="gauge">
     <svg viewBox="0 0 300 300" aria-hidden="true">
@@ -674,7 +676,7 @@ label input,label select{border-radius:14px}
 <div id="trip" class="sheet push" hidden><div class="sheet-in">
   <div class="sheet-top"><div class="sheet-h"><button id="tripBack" type="button">‹ Historial</button><span></span></div></div>
   <h2 class="ph" id="tripH"></h2><div class="sub" id="tripSub"></div>
-  <div class="card tmap"><svg id="tripSvg" viewBox="0 0 340 230" role="img" aria-label="Recorrido del viaje"></svg></div>
+  <div class="card tmap"><svg id="tripSvg" viewBox="0 0 340 230" role="img" aria-label="Recorrido del viaje"></svg><div class="history-credit">Sources: Esri, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCan, Esri Japan, METI, Esri China (Hong Kong), Esri Korea, Esri (Thailand), NGCC, © OpenStreetMap contributors, and the GIS User Community.</div></div>
   <div class="rp"><button id="tripPlay" class="primary" type="button" aria-label="Reproducir">▶</button><input id="tripSlider" type="range" min="0" max="1000" value="0" aria-label="Posición del recorrido"><button id="tripSpd" type="button" aria-label="Velocidad de reproducción">1×</button></div>
   <div class="sub" id="tripLive" aria-live="off"></div>
   <div class="cards" id="tripStats"></div>
@@ -1676,7 +1678,7 @@ function tripGeo(t, W, Hh, pad){
   const sc = Math.min((W - 2 * pad) / ((x1 - x0) || 1e-9), (Hh - 2 * pad) / ((y1 - y0) || 1e-9)), ox = (W - (x1 - x0) * sc) / 2 - x0 * sc, oy = (Hh - (y1 - y0) * sc) / 2 - y0 * sc;
   const pts = P.map((q, i) => [X[i] * sc + ox, Y[i] * sc + oy]), z = Math.max(8, Math.min(17, Math.floor(Math.log2(sc / 256)) + 1)), n = Math.pow(2, z), tiles = [];
   for (let x = Math.floor(-ox / sc * n); x <= Math.floor((W - ox) / sc * n); x++) for (let y = Math.floor(-oy / sc * n); y <= Math.floor((Hh - oy) / sc * n); y++) if (y >= 0 && y < n)
-    tiles.push({u:'https://basemaps.cartocdn.com/dark_nolabels/' + z + '/' + (((x % n) + n) % n) + '/' + y + '@2x.png', x:x / n * sc + ox, y:y / n * sc + oy, s:sc / n});
+    tiles.push({u:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/' + z + '/' + y + '/' + (((x % n) + n) % n), x:x / n * sc + ox, y:y / n * sc + oy, s:sc / n});
   pts.tiles = tiles; return pts;
 }
 const SVGNS = 'http://www.w3.org/2000/svg';
@@ -1685,7 +1687,7 @@ function tripDraw(){
   const t = TRIP.t, P = t.pts || [], svg = $('tripSvg'), ch = $('tripChart'); svg.textContent = ''; ch.textContent = ''; TRIP.geo = tripGeo(t, 340, 230, 22); const geo = TRIP.geo;
   if (!geo) { const x = se('text', {x:170, y:118, 'text-anchor':'middle', fill:'currentColor'}); x.textContent = 'Este viaje se guardó sin recorrido'; svg.appendChild(x); $('tripSlider').disabled = $('tripPlay').disabled = true; return; }
   $('tripSlider').disabled = $('tripPlay').disabled = false; const vm = t.vmax || Math.max(8, ...P.map(q => q[6] || 0));
-  geo.tiles.forEach(tl => svg.appendChild(se('image', {href:tl.u, x:tl.x.toFixed(1), y:tl.y.toFixed(1), width:(tl.s + .6).toFixed(1), height:(tl.s + .6).toFixed(1), preserveAspectRatio:'none'}))); svg.appendChild(se('rect', {x:0, y:0, width:340, height:230, fill:'rgba(14,16,19,.22)'}));
+  let pending=geo.tiles.length,loaded=0; geo.tiles.forEach(tl=>{const im=se('image',{href:tl.u,x:tl.x.toFixed(1),y:tl.y.toFixed(1),width:(tl.s+.6).toFixed(1),height:(tl.s+.6).toFixed(1),preserveAspectRatio:'none'});const settle=ok=>{if(ok)loaded++;if(--pending===0&&loaded===0){const x=se('text',{x:170,y:214,'text-anchor':'middle',fill:'#f2efe9','font-size':'12','paint-order':'stroke','stroke':'rgba(0,0,0,.8)','stroke-width':'3'});x.textContent='Fondo de mapa no disponible · recorrido GPS';svg.appendChild(x);}};im.addEventListener('load',()=>settle(true),{once:true});im.addEventListener('error',()=>settle(false),{once:true});svg.appendChild(im);}); svg.appendChild(se('rect', {x:0, y:0, width:340, height:230, fill:'rgba(14,16,19,.22)'}));
   for (let i = 1; i < geo.length; i++) svg.appendChild(se('line', {x1:geo[i - 1][0], y1:geo[i - 1][1], x2:geo[i][0], y2:geo[i][1], stroke:'rgba(0,0,0,.55)', 'stroke-width':8, 'stroke-linecap':'round'}));
   for (let i = 1; i < geo.length; i++) svg.appendChild(se('line', {x1:geo[i - 1][0], y1:geo[i - 1][1], x2:geo[i][0], y2:geo[i][1], stroke:spColor(P[i][6] || 0, vm), 'stroke-width':4.5, 'stroke-linecap':'round'}));
   svg.appendChild(se('circle', {cx:geo[0][0], cy:geo[0][1], r:5, fill:'#59d38c'})); svg.appendChild(se('circle', {cx:geo[geo.length - 1][0], cy:geo[geo.length - 1][1], r:5, fill:'#fff'}));
@@ -1742,10 +1744,12 @@ function cardCanvas(t, imgs){
   g.textAlign = 'right'; g.fillStyle = '#98a0a9'; g.font = '400 34px ' + sans; g.fillText(new Date(t.id).toLocaleDateString('es-CO', {day:'numeric', month:'long', year:'numeric'}), W - 72, 108);
   g.save(); g.translate(72, 170); g.fillStyle = 'rgba(255,255,255,.045)'; rr(g, 0, 0, 936, 660, 40); g.fill();
   const geo = tripGeo(t, 936, 660, 60);
-  if (geo && imgs) { g.save(); rr(g, 0, 0, 936, 660, 40); g.clip(); geo.tiles.forEach((tl, i) => { if (imgs[i]) g.drawImage(imgs[i], tl.x, tl.y, tl.s + .6, tl.s + .6); }); g.fillStyle = 'rgba(14,16,19,.22)'; g.fillRect(0, 0, 936, 660); g.restore(); }
+  if (geo && imgs) { g.save(); rr(g, 0, 0, 936, 660, 40); g.clip(); geo.tiles.forEach((tl, i) => { if (imgs[i]) g.drawImage(imgs[i], tl.x, tl.y, tl.s + .6, tl.s + .6); }); g.fillStyle = 'rgba(14,16,19,.22)'; g.fillRect(0, 0, 936, 660);g.restore(); }
+  if (geo && (!imgs || imgs.every(im=>!im))) { g.fillStyle='#98a0a9';g.font='26px '+sans;g.textAlign='center';g.fillText('Fondo de mapa no disponible',468,630); }
   if (geo) { const vm = t.vmax || Math.max(8, ...P.map(p => p[6] || 0)); g.lineCap = g.lineJoin = 'round'; g.lineWidth = 20; g.strokeStyle = 'rgba(0,0,0,.55)'; g.beginPath(); geo.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); g.lineWidth = 14; for (let i = 1; i < geo.length; i++) { g.strokeStyle = spColor(P[i][6] || 0, vm); g.beginPath(); g.moveTo(geo[i - 1][0], geo[i - 1][1]); g.lineTo(geo[i][0], geo[i][1]); g.stroke(); }
     g.fillStyle = '#59d38c'; g.beginPath(); g.arc(geo[0][0], geo[0][1], 15, 0, 6.283); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(geo[geo.length - 1][0], geo[geo.length - 1][1], 15, 0, 6.283); g.fill(); g.strokeStyle = '#ff7a1a'; g.lineWidth = 6; g.stroke(); }
   else { g.fillStyle = '#98a0a9'; g.font = '400 36px ' + sans; g.textAlign = 'center'; g.fillText('Sin recorrido guardado', 468, 340); }
+  if(geo && imgs && imgs.some(im=>!!im)){g.save();g.fillStyle='rgba(0,0,0,.85)';g.fillRect(0,570,936,90);g.fillStyle='#fff';g.textAlign='left';g.font='18px '+sans;g.fillText('Sources: Esri, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCan,',16,592);g.fillText('Esri Japan, METI, Esri China (Hong Kong), Esri Korea, Esri (Thailand),',16,616);g.fillText('NGCC, © OpenStreetMap contributors, and the GIS User Community.',16,640);g.restore();}
   g.restore();
   g.textAlign = 'left'; g.fillStyle = '#f2efe9'; g.font = '600 270px ' + cond; const ks = nf(t.km, 1); g.fillText(ks, 72, 1100); const w = g.measureText(ks).width; g.fillStyle = '#ff7a1a'; g.font = '600 84px ' + cond; g.fillText('KM', 72 + w + 26, 1100);
   const avg = t.mov > 0 ? t.km / (t.mov / 3600) : 0, st = [['TIEMPO', fmtDur(t.mov)], ['VEL. MEDIA', nf(avg, 1) + ' km/h'], ['CONSUMO', t.whkm ? nf(t.whkm, 1) + ' Wh/km' : '—']];

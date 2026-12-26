@@ -1,4 +1,4 @@
-const C = 'rodar-v66', MAPC = 'rodar-maps', DATAC = 'rodar-data', PROTO = 'rodar-protomaps';
+const C = 'rodar-v67', MAPC = 'rodar-maps', DATAC = 'rodar-data', PROTO = 'rodar-protomaps';
 const F = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'barlow-400.woff2', 'barlow-600.woff2', 'barlow-condensed-600.woff2', 'pmtiles.js', 'proto-style.json', 'proto-dark.json', 'proto-dark.png', 'proto-dark@2x.json', 'proto-dark@2x.png', 'proto-fonts/Noto%20Sans%20Regular/0-255.pbf', 'proto-fonts/Noto%20Sans%20Regular/256-511.pbf', 'maplibre-gl.js', 'maplibre-gl.css'];
 const MAPH = /(^|\.)(cartocdn\.com|jsdelivr\.net|arcgisonline\.com|medellin\.gov\.co)$/;
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => Promise.all(F.map(u => c.add(u).catch(() => {}))))); self.skipWaiting(); });
@@ -13,7 +13,7 @@ async function mapFetch(req, e){
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const u = new URL(e.request.url);
-  if (u.origin !== location.origin) { if (MAPH.test(u.hostname)) e.respondWith(mapFetch(e.request, e)); return; }
+  if (u.origin !== location.origin) { if (u.hostname === 'server.arcgisonline.com' && u.pathname.startsWith('/ArcGIS/rest/services/World_Street_Map/MapServer/tile/')) return; if (MAPH.test(u.hostname)) e.respondWith(mapFetch(e.request, e)); return; }
   if (u.pathname.endsWith('/medellin.pmtiles')) { e.respondWith((async()=>{const c=await caches.open(PROTO),hit=await c.match(e.request);return hit||fetch(e.request);})());return; }
   e.respondWith(fetch(e.request).then(r => { if(r.ok){const copy=r.clone();e.waitUntil(caches.open(C).then(x => x.put(e.request, copy)).catch(()=>{}));}return r; })
     .catch(async()=>{const p=await caches.open(PROTO),hit=await p.match(e.request);return hit||await caches.match(e.request)||await caches.match('index.html')||Response.error();}));
